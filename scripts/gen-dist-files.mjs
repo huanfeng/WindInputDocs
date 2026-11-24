@@ -132,6 +132,14 @@ function main() {
     );
   }
 
+  // 跨版本更新记录：设置端「当前版本 → 最新版本」的更新对话框据此拼出中间所有版本的说明，
+  // 免得修正版那一两行说明盖掉用户跳过的大版本改动。放主站根下，不依赖 dl 域名的重写规则。
+  // 只留最近 40 版：区间再大客户端也只展示 10 版，全量只会让每次检查更新多下载几十 KB。
+  writeFileSync(
+    join(OUT, "changelog.json"),
+    `${JSON.stringify(releases.slice(0, 40))}\n`,
+  );
+
   console.log(
     `分发文件已生成：latest.json（v${latest.version}）` +
       `${mac ? ` + latest-mac.json（v${mac.version}）` : ""}` +
