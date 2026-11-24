@@ -11,6 +11,7 @@
     "soft-keyboard",
     "extensions",
     "import-export",
+    "sync",
     "custom-edition",
     "compat",
     "config"
