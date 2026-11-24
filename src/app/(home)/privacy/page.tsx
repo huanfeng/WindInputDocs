@@ -8,15 +8,16 @@ import { contactEmail } from "@/lib/sponsor";
 export const metadata: Metadata = {
   title: "隐私政策",
   description:
-    "清风输入法不收集、不上传你输入的内容。输入法本身不联网；电脑版只有设置程序在你同意或操作后才联网，安卓版只在你点「检查更新」时才联网。本页逐项说明每一处联网与本地数据。",
+    "清风输入法不收集、不上传你输入的内容。输入法本身不联网；电脑版只有设置程序与可选的同步组件在你同意或启用后才联网，安卓版只在你点「检查更新」或启用数据同步后才联网。本页逐项说明每一处联网与本地数据。",
 };
 
 /**
  * 本页每一条都对应代码里的事实，改功能时要回头核对这里：
- * - 电脑版联网：只在设置程序（wind-setting 仓）——检查更新 `src/update/`、
+ * - 电脑版联网：设置程序（wind-setting 仓）——检查更新 `src/update/`、
  *   主题网址导入 `src/theme_import.rs`、方案包网址导入 `src/schema_url_import.rs`、
- *   本机主题编辑器服务 `src/theme_editor_server.rs`。输入法核心（WindInput 仓）
- *   不依赖任何 HTTP 库。
+ *   本机主题编辑器服务 `src/theme_editor_server.rs`；以及用户启用数据同步后由核心
+ *   拉起的独立同步组件 `wind_input_sync`（WindInput 仓 `docs/design/data-sync.md`）。
+ *   输入法核心本身（WindInput 仓）不依赖任何 HTTP 库。
  * - 安卓版：与 App 内「隐私政策」（WindInputAndroid 仓
  *   `app/src/main/java/com/windinput/ime/settings/PrivacySection.kt`）保持一致。
  * - 下载计数：WindInputSite 仓 `worker/src/download.ts`。
@@ -25,7 +26,7 @@ const effectiveDate = "2026 年 11 月 24 日";
 
 const notCollected = [
   "你输入的文字、候选与按键，不会被上传到任何地方",
-  "没有云输入、云同步、广告、统计上报或崩溃自动上报",
+  "没有云输入、广告、统计上报或崩溃自动上报，也没有我们提供的云同步（可选的数据同步只连接你自己配置的存储服务，默认关闭，见下文）",
   "不使用设备标识、账号，也没有用户注册",
 ];
 
@@ -41,6 +42,10 @@ const localData = [
   {
     title: "日志",
     body: "出厂级别只记警告、错误与一般运行信息，不含你输入的文字。只有你手动把级别调到「调试」「跟踪」排查问题时才会记下输入内容，用完请调回。",
+  },
+  {
+    title: "同步状态与凭据（启用数据同步后）",
+    body: "同步设置、同步状态记录，以及你填写的存储密码与加密密钥，都只存在本机，不随同步传到别的设备。",
   },
   {
     title: "剪贴板历史（安卓版）",
@@ -158,6 +163,20 @@ const desktopNet: NetFeature[] = [
     off: "不点这类链接就不会发生。",
   },
   {
+    title: "数据同步（启用后）",
+    when: "你在「高级 → 数据同步」里填好存储地址、设置口令并打开「启用同步」之后，由独立的同步组件按间隔或在本机文件改动后联网。出厂为关闭，不启用就不会联网。",
+    sends: (
+      <>
+        只连接你自己填写的 WebDAV 或 S3
+        兼容存储地址，不连接我们的任何服务器，我们也看不到同步内容。
+        同步内容在本机加密之后才上传，存储服务看不到文件内容与文件路径，只能看到设备号、清单代数，以及不可读的对象名、大小与时间。
+        口令不会上传；存储密码、S3 Secret 与加密密钥只保存在本机（Windows
+        用当前用户的 DPAPI 加密，macOS 存入钥匙串，Linux 为仅本人可读的文件）。
+      </>
+    ),
+    off: "在「数据同步」里关闭「启用同步」，同步组件随即停止联网。",
+  },
+  {
     title: "主题编辑器本机连接",
     when: "你在「外观 → 主题编辑器」里把连接模式设为「本次开启」或「自动开启」时。出厂为关闭。",
     sends: (
@@ -175,7 +194,7 @@ const desktopNet: NetFeature[] = [
 const androidPermissions = [
   {
     title: "网络",
-    body: "只用于检查更新，你点了才请求，可在系统设置里收回。",
+    body: "用于检查更新（你点了才请求），以及你启用数据同步后连接你自己配置的存储。可在系统设置里收回。",
   },
   {
     title: "振动",
@@ -240,7 +259,7 @@ export default function PrivacyPage() {
         清风输入法
         <strong className="font-semibold">不收集、不上传你输入的内容</strong>
         。输入法本身不联网；电脑版只有设置程序在你同意或主动操作后才联网（检查更新、下载主题与方案），
-        安卓版只在你点「检查更新」时才联网。你的设置、词库与统计都只存在你自己的设备上。
+        你启用数据同步后同步组件才会连接你自己配置的存储；安卓版只在你点「检查更新」或启用数据同步后才联网。你的设置、词库与统计都只存在你自己的设备上；启用数据同步后，同步范围内的内容会加密后存到你自己配置的存储里。
       </p>
       <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
         本页覆盖电脑版（Windows、macOS、Linux）与安卓版，以及本网站。清风输入法开源，
@@ -255,7 +274,7 @@ export default function PrivacyPage() {
           ))}
         </ul>
         <p className="mt-4 text-sm leading-relaxed text-fd-muted-foreground">
-          为了出候选、记住你的习惯，输入法会在本机保存以下数据，它们不会离开你的设备（安卓系统备份除外，见下文）：
+          为了出候选、记住你的习惯，输入法会在本机保存以下数据，它们不会离开你的设备（安卓系统备份与你自己启用的数据同步除外，见下文）：
         </p>
         <dl className="mt-4 flex flex-col gap-4 rounded-lg border bg-fd-card/50 p-5">
           {localData.map((d) => (
@@ -313,8 +332,8 @@ export default function PrivacyPage() {
       <section className="mt-14">
         <SectionTitle id="desktop-network">电脑版的联网功能</SectionTitle>
         <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
-          输入法本身（后台服务与系统输入法框架里的部分）不包含任何联网代码，只在本机进程之间通信。
-          会联网的只有设置程序，下面是它全部的联网场景：
+          输入法本身（后台服务与系统输入法框架里的部分）不包含任何联网代码，只在本机进程之间通信；同步组件是独立的程序，只在你启用数据同步时由后台服务拉起。
+          会联网的只有设置程序，以及你启用数据同步后由输入法拉起的独立同步组件，下面是全部的联网场景：
         </p>
         <div className="mt-5 flex flex-col gap-4">
           {desktopNet.map((f) => (
@@ -332,7 +351,9 @@ export default function PrivacyPage() {
           ))}
         </div>
         <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
-          所有联网都只走 https。和任何网络请求一样，对方服务器能看到你的 IP
+          除数据同步外，所有联网都只走
+          https；数据同步按你填写的地址连接，请尽量使用 https
+          地址。和任何网络请求一样，对方服务器能看到你的 IP
           地址与请求时间，以及所用网络库的名称版本（User-Agent）。
         </p>
       </section>
@@ -342,10 +363,17 @@ export default function PrivacyPage() {
         <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
           安卓版申请了网络权限，但
           <strong className="font-semibold text-fd-foreground">
-            只用于「设置 → 关于 → 检查更新」，你点了才联网
+            只用于「设置 → 关于 →
+            检查更新」（你点了才联网）和你自己启用的数据同步
           </strong>
-          ：向 <code className="font-mono">windinput.com</code>{" "}
-          请求一份公开的版本信息，与用浏览器打开网页相同，请求里不带输入内容和设备标识。启动、打字、打开设置页时都不联网；发现新版本后只把下载链接交给浏览器，由你自己决定是否下载。不需要时可以在系统设置里收回网络权限，输入功能不受影响，只是检查更新会失败。App
+          。检查更新向 <code className="font-mono">windinput.com</code>{" "}
+          请求一份公开的版本信息，与用浏览器打开网页相同，请求里不带输入内容和设备标识；发现新版本后只把下载链接交给浏览器，由你自己决定是否下载。
+          数据同步默认关闭，在「设置 →
+          数据同步」里配置并启用后，才会连接你自己填写的 WebDAV 或 S3
+          兼容存储，不连接我们的任何服务器；同步内容在本机加密后才上传，存储服务看不到内容与文件路径，口令不上传。启用后，键盘弹出且距上次同步超过
+          10
+          分钟时同步一次，也可在设置页手动「立即同步」。同步凭据保存在应用私有目录，不参与系统备份。
+          除这两项外，启动、打字、打开设置页时都不联网。不需要时可以在系统设置里收回网络权限，输入功能不受影响，只是检查更新与同步会失败。App
           内「隐私政策」页与本节内容一致。
         </p>
 
@@ -377,7 +405,7 @@ export default function PrivacyPage() {
         <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
           如果你在系统里开了备份（Google 备份或手机厂商的换机 /
           云备份），设置与个人词库会随系统备份，换机后可以恢复。
-          剪贴板历史、崩溃记录、日志与可重建的缓存不进备份。
+          剪贴板历史、崩溃记录、日志、数据同步的设置与凭据，以及可重建的缓存不进备份。
         </p>
 
         <h3 className="mt-6 font-semibold">诊断信息与日志</h3>
