@@ -351,9 +351,8 @@ export default function PrivacyPage() {
           ))}
         </div>
         <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
-          除数据同步外，所有联网都只走
-          https；数据同步按你填写的地址连接，请尽量使用 https
-          地址。和任何网络请求一样，对方服务器能看到你的 IP
+          所有联网都只走 https；数据同步只有连接本机或局域网地址时才允许
+          http。和任何网络请求一样，对方服务器能看到你的 IP
           地址与请求时间，以及所用网络库的名称版本（User-Agent）。
         </p>
       </section>
