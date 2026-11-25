@@ -325,15 +325,15 @@ backslash = "special:quick_symbols"
 - 超过满码长时 `single_code_complete` 同样补，适合收了长码的音形方案 <Since v="0.128" />
 
 <Callout type="info" title="这些项在设置工具里也能配">
-不必手写：在方案页勾选「显示特殊方案」，选中该方案 → **设置 → 方案覆盖**，点「添加覆盖」选出要改的那几项即可（顶码上屏、精确匹配、调频等）。见[方案级码表配置](/docs/settings/schema#schema-codetable)。
+不必手写：在方案页勾选「显示特殊方案」，选中该方案 → **设置 → 方案设置**，点「添加设置项」选出要改的那几项即可（顶码上屏、精确匹配、调频等）。见[方案设置](/docs/settings/schema#scheme-settings)。
 
-写进的是用户覆盖层 `schema_overrides/<方案id>.toml`，与本页说的 `[engine.codetable]` 是同一组字段、同样的语义。
+写进的是用户目录的 `schema_overrides/<方案id>.toml`，与本页说的 `[engine.codetable]` 是同一组字段、同样的语义。
 </Callout>
 
-<Callout type="warn" title="特殊方案不继承全局码表配置">
-声明了 `[overlay]` 的方案折叠 `[engine.codetable]` 时**以内置默认值为基线，不叠加全局 `schema.codetable`**。它们是几十条的小符号表，而全局基线是按五笔那种数万条全码表调的——共用一份的后果是「改五笔的精准匹配，快符跟着变」，而改的人根本意识不到自己动了另一个表。
+<Callout type="warn" title="特殊方案的内置默认与普通码表不同">
+声明了 `[overlay]` 的方案，没写的项取**程序代码里的默认值**，不取 `data/config.toml` 里 `[schema.codetable]` 那份出厂值。它们是几十条的小符号表，而那份出厂值是按五笔那种数万条全码表调的。
 
-判据是 `[overlay]` 段，**与写没写 `hidden` 无关**：`hidden` 只决定列不列进方案切换列表。隐藏但没有 `[overlay]` 的码表方案（比如只作快捷输入成员用的小表）照常跟随全局。
+判据是 `[overlay]` 段，**与写没写 `hidden` 无关**：`hidden` 只决定列不列进方案切换列表。隐藏但没有 `[overlay]` 的码表方案（比如只作快捷输入成员用的小表）取的是普通码表方案的默认值。
 
 所以设置工具里对五笔开启的「精准匹配」不会流到特殊模式，特殊模式也**不会**拿到全局的 `punct_commit`、`z_key_repeat` 等出厂值。要什么就在该方案上显式写：方案文件 `<方案id>.schema.toml` 的 `[engine.codetable]` 段，或用户覆盖层 `schema_overrides/<方案id>.toml` 的同名 `[engine.codetable]` 段。
 </Callout>
@@ -417,7 +417,7 @@ default_vertical = "code"
 
 **默认不开**。小符号表的顺序往往是作者精心排过的，调频会打乱它。
 
-要开，在设置工具里是 **选中方案 → 设置 → 方案覆盖 → 添加覆盖**，选「词频调整」；手写则是该方案的 `[engine.codetable.frequency]` 段：
+要开，在设置工具里是 **选中方案 → 设置 → 方案设置 → 添加设置项**，选「词频调整」；手写则是该方案的 `[engine.codetable.frequency]` 段：
 
 ```toml
 [engine.codetable.frequency]
@@ -425,10 +425,10 @@ enabled = true
 strategy = "position"    # 建议：每用一次前移一半，久不用回落
 ```
 
-该段**逐字段稀疏**：写出来的覆盖基线，没写的跟随。取值语义与[码表调频](/docs/guides/config/schema#码表调频schemacodetablefrequency)完全一致。
+该段**逐字段稀疏**：写出来的项生效，没写的取默认。取值语义与[码表调频](/docs/guides/config/schema#码表调频schemacodetablefrequency)完全一致。
 
 <Callout type="info" title="这是所有码表方案都有的能力">
-`[engine.codetable.frequency]` 不是特殊方案专属——任何码表方案都能用它给自己单独设一套调频。普通方案的基线是全局 `schema.codetable.frequency`，特殊方案的基线是内置默认。
+`[engine.codetable.frequency]` 不是特殊方案专属——每个码表方案都有自己的一套调频设置。没写的项，普通方案取 `data/config.toml` 里的出厂值，特殊方案取程序代码里的默认值。
 </Callout>
 
 想调整的是**初始顺序**而非使用频率，用该方案自己的 [`base_sort` / `base_order` / `default_weight`](/docs/guides/schemas#排序配置四件套)。

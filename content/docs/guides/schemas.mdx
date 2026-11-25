@@ -9,8 +9,8 @@ import { Since } from "@/components/since";
 
 日常使用不需要读本页——启用、排序、扩展词库开关、导入导出都在[方案设置](/docs/settings/schema)里点几下就行。
 
-<Callout type="info" title="行为开关不写在方案文件里">
-上屏策略、调频、造词、模糊音、临时拼音等**行为**都是全局配置，集中在 `config.toml` 的 `[schema.codetable]` / `[schema.pinyin]` / `[schema.mix]` / `[schema.english]`。方案文件只写引擎的**固定参数**。见[核心概念](/docs/start/concepts#config-split)。
+<Callout type="info" title="方案文件里的行为设置是方案默认">
+上屏策略、调频、造词等**行为设置**按方案保存。方案文件可以在 `[engine.codetable]` / `[engine.pinyin]` / `[engine.mixed]` / `[engine.english]` 段写它们，作为这个方案的默认值；没写的取内置默认；用户在设置里改的存在 `schema_overrides`。键名与默认值见[方案与引擎配置](/docs/guides/config/schema#scheme-settings)。内置方案只写引擎的**固定参数**和少数必需的项。
 </Callout>
 
 ## 方案文件的位置与命名
@@ -636,7 +636,7 @@ exclude_categories = []       # 排除这些分类（空 = 不限制）
 
 ## 差异化覆盖（schema_overrides） [#schema-overrides]
 
-全局引擎配置是所有同类方案的基线；当某个方案需要与全局值不同的行为时，用 `schema_overrides\<方案ID>.toml` 只覆盖个别项，未覆盖项跟随全局值。设置工具的[扩展词库开关](/docs/settings/schema#扩展词库)、双拼布局、[方案级码表配置](/docs/settings/schema#schema-codetable)都写入这个文件。它不会被安装包升级覆盖。
+`schema_overrides\<方案ID>.toml` 是你对某个方案的改动，写法与方案文件相同，只写改了的项，其余取方案文件里的值。设置工具的[扩展词库开关](/docs/settings/schema#扩展词库)、双拼布局、[方案设置](/docs/settings/schema#scheme-settings)都写入这个文件。它不会被安装包升级覆盖。
 
 <Callout type="info" title="与「整份替换方案文件」的区别">
 `schema_overrides\` 是**逐项深合并**，只表达差异；而在用户数据目录 `schemas\` 下放一个与内置方案同名的 `.schema.toml` 是**整份替换**——内置那份完全不参与。两条路都不会被升级覆盖，但前者能让方案文件的后续更新继续透传。
