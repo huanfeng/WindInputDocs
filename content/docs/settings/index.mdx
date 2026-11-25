@@ -9,9 +9,9 @@ import { Since } from "@/components/since";
 
 **本分类的每一页对应设置工具的一个页面，页内小节对应界面上的一张卡片**——照着界面找就行。
 
-## 九个页面
+## 十个页面
 
-侧栏顺序是 **方案 / 输入 / 按键 / 主题 / 外观 / 统计 / 词库 / 高级 / 关于**。「词库」点开的是一个**独立窗口**、主窗停在原页不动，是动作项而不是切页，所以排在纯切页的那几格之后。
+侧栏顺序是 **方案 / 输入 / 按键 / 主题 / 外观 / 统计 / 词库 / 同步 / 高级 / 关于**。「词库」点开的是一个**独立窗口**、主窗停在原页不动，是动作项而不是切页。
 
 <Cards>
   <Card title="方案" href="/docs/settings/schema" description="启用与排序输入方案、方案独立设置、码表 / 拼音 / 混输 / 英文四张引擎卡、主方案设置、临时拼音与临时英文" />
@@ -21,6 +21,7 @@ import { Since } from "@/components/since";
   <Card title="外观" href="/docs/settings/appearance" description="效果预览、候选字体 / 窗口 / 排版 / 标注、候选项提示、状态气泡、模式指示、工具栏" />
   <Card title="统计" href="/docs/settings/stats" description="输入量、速度、码长、方案占比等统计面板与数据清理" />
   <Card title="词库" href="/docs/settings/dict" description="命令短语与各方案的用户词库、临时词库、词频、候选调整，以及导入导出" />
+  <Card title="同步" href="/docs/settings/sync" description="多设备同步：配置向导、同步状态、本机与设备组、存储、同步密钥" />
   <Card title="高级" href="/docs/settings/advanced" description="系统集成、导入、备份与还原、游戏兼容与日志设置" />
   <Card title="关于" href="/docs/settings" description="版本信息与项目链接" />
 </Cards>
@@ -61,7 +62,7 @@ import { Since } from "@/components/since";
 
 嫌它占地方可以关掉：底栏的 **☰ 二级导航 / 收起导航** 按钮 <Since v="0.122" />。0.121 里高级页还另有一个同义的开关，同一件事摆两处，已撤掉。
 
-侧栏顺序是 **方案 / 输入 / 按键 / 主题 / 外观 / 统计 / 词库 / 高级 / 关于**——「词库」点开的是一个独立窗口、主窗停在原页不动，是这一栏里唯一的**动作项**，所以排在纯切页的那几格之后。
+侧栏顺序是 **方案 / 输入 / 按键 / 主题 / 外观 / 统计 / 词库 / 同步 / 高级 / 关于**——「词库」点开的是一个独立窗口、主窗停在原页不动，是这一栏里唯一的**动作项**。
 
 <Callout type="info" title="方案页的四台引擎铺回页面了">
 码表 / 拼音 / 混输 / 英文四组全局配置各成一张卡，直接铺在[方案页](/docs/settings/schema#engine-cards)上（此前藏在四个模态对话框里），二级导航里能直接点到这四个名字。每张卡的「恢复默认」在卡片标题行右侧。
