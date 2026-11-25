@@ -68,6 +68,7 @@ hide = ["key:input.temp_english.*", "feature:wizard"]
 | 你放什么 | 覆盖粒度 |
 | --- | --- |
 | `config.toml` | **按键深合并**——你只写想改的键，其余仍取出厂值 |
+| `config.toml` 里的 `[schema.codetable]` / `[schema.pinyin]` / `[schema.mix]` / `[schema.english]` <Since v="0.134" /> | **不再读取**，启动时日志里告警。这四段是方案设置：要改某个方案的默认行为，把那个方案文件放进 `schemas\`，在它的 `[engine.codetable]` 等段里写 |
 | `schemas\<id>.schema.toml`、`schemas\<id>\` 下的词库等 | 逐文件覆盖；出厂没有的 id 就是**新增**方案 |
 | `themes\<名>\`、`opencc\*.octrie` | 按名逐文件覆盖，同名的用你的，没放的用出厂的 |
 | `compat.toml` | 按进程名条目合并 |
@@ -106,7 +107,7 @@ hide = ["msime"]
 hide = [
   "key:input.temp_english.*",            # 前缀匹配：所有以 input.temp_english. 开头的设置项
   "key:input.english_case_cycle_key",    # 精确匹配单个设置项
-  "key:schema.pinyin.fuzzy.*",           # 方案 → 拼音里的「模糊音」整行（连同它的对话框）
+  "key:input.fuzzy.*",                   # 方案 → 拼音里的「模糊音」整行（连同它的对话框）；0.133 及更早写 key:schema.pinyin.fuzzy.*
   "feature:wizard",                      # 设置向导：不自动弹出，侧栏也不显示入口
 ]
 ```

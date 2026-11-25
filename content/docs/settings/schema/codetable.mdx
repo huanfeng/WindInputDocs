@@ -5,9 +5,9 @@ description: 五笔等码表方案的全局上屏行为、编码提示、z 键�
 
 import { Since } from "@/components/since";
 
-**方案 → 码表**。这里的设置是**所有码表方案共享的基线**——五笔 86、导入的五笔 98 / 虎码、快符表都读同一份。个别方案要不一样，用[方案级码表配置](/docs/settings/schema#schema-codetable)覆盖。
+**方案 → 码表**。这里设置的是**卡片标题里写明的码表方案**（主码表方案）：每个码表方案各有一份设置，五笔 86、导入的五笔 98 / 虎码、快符表互不影响。别的码表方案在它的[方案设置](/docs/settings/schema#scheme-settings)里改，也可以从这个方案复制过去。
 
-对应配置段是 `config.toml` 的 `[schema.codetable]`，完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#码表引擎schemacodetable)。
+完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#码表引擎schemacodetable)，写在方案文件里时位于 `[engine.codetable]` 段。
 
 ## 码表方案是什么
 
@@ -152,7 +152,7 @@ ggtt → 五笔（二字词）
 没有在生成阶段做过任何让位。
 
 用五笔并且想要这个功能，在上面那个下拉里选「全部简码」就行——这里改的是全局，对所有码表方案生效。
-只想给其中一个方案开，用[方案级码表配置](/docs/settings/schema#schema-codetable)：在方案的「方案覆盖」页点「添加覆盖」，
+只想给其中一个方案开，用[方案设置](/docs/settings/schema#scheme-settings)：在方案的「方案设置」页点「添加设置项」，
 选上「出简让全」单独设；没添加时它就跟随这里的全局档位。
 
 <Callout type="warn" title="0.118 升级到 0.119 的用户">
@@ -182,7 +182,7 @@ ggtt → 五笔（二字词）
 - 拼音方案另有[自己的一份开关](/docs/settings/schema/pinyin#single-char)，取值互不共享——「五笔只出单字、拼音照常出词」在全局层就配得了。
 - 临时拼音、临时英文、快捷输入、特殊模式各有各的候选路径，**当前不走这道过滤**。
 
-这一项可以[逐方案覆盖](/docs/settings/schema#schema-codetable)：一台机器上常有多张码表、简码体系深浅不同。也可以绑一个热键随时开关（动词 `single_char`，见[按键功能表](/docs/guides/config/keys#key-actions)），热键切的是临时状态，重启或切方案后回到设置里的值。
+这一项按方案设置（见[方案设置](/docs/settings/schema#scheme-settings)）：一台机器上常有多张码表、简码体系深浅不同。也可以绑一个热键随时开关（动词 `single_char`，见[按键功能表](/docs/guides/config/keys#key-actions)），热键切的是临时状态，重启或切方案后回到设置里的值。
 
 ## 英文候选 <Since v="0.121" /> [#english-merge]
 
@@ -222,7 +222,7 @@ ggtt → 五笔（二字词）
 
 位次规则分两步：英文先让过**开头连续的完整匹配中文**，再受上表两项「最前位置」的下限约束；同一页里完整单词恒在补全之前。`hen` 排在 很/恨/狠/痕 之后，`github`、`git` 这类五笔没有全码的词英文仍排第 1。代价是英文不参与词频学习——选多少次它的位置都由这套规则决定。
 
-这些项都可以[逐方案覆盖](/docs/settings/schema#schema-codetable)。拼音方案另有[自己的一份](/docs/settings/schema/pinyin#english-merge)，取值独立。
+这些项都按方案设置（见[方案设置](/docs/settings/schema#scheme-settings)）。拼音方案另有[自己的一份](/docs/settings/schema/pinyin#english-merge)，取值独立。
 
 ## 词频调整
 

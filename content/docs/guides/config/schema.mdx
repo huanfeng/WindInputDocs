@@ -5,11 +5,32 @@ description: schema 域全部配置项——方案选择、码表与拼音引擎
 
 import { Since } from "@/components/since";
 
-`[schema]` 域管理**方案选择**与**全局引擎基线**。这里配置的码表、拼音、混输等参数是**所有同类方案共用的公共基线**；单个方案若需与基线不同，通过 `schema_overrides/<方案ID>.toml` 逐字段覆盖（仅 `schema.codetable` 支持方案级 override，`schema.pinyin` / `schema.mix` 全局唯一）。方案本身的定义与覆盖机制见[自定义方案](/docs/guides/schemas)。
+`[schema]` 域管理**方案选择**，并列出码表、拼音、混输、英文各类方案的**设置项**。这些设置按方案保存，每个方案各有一份，见[方案设置](#scheme-settings)。方案本身的定义见[自定义方案](/docs/guides/schemas)。
 
 <Callout type="info" title="默认值来源">
-本页默认值以系统预置 `data/config.toml` 的 `[schema]` 段为准。未写进预置文件的隐藏 / 内部字段，默认值取自程序内置代码默认。
+本页的「默认」是内置默认，以系统预置 `data/config.toml` 的 `[schema]` 段为准；未写进预置文件的隐藏 / 内部字段取自程序内置代码默认。方案文件自己写了的项，以方案文件为准。
 </Callout>
+
+## 方案设置 <Since v="0.134" /> [#scheme-settings]
+
+`schema.codetable` / `schema.pinyin` / `schema.mix` / `schema.english` 下的项都是**方案设置**：每个方案各存一份，全拼与双拼也各设各的。一项设置的取值依次是：
+
+1. 内置默认（本页各表的「默认」列）；
+2. 方案默认：方案文件在 `[engine.<类型>]` 段里写的值；
+3. 你在设置里改的值，存于用户目录的 `schema_overrides/<方案ID>.toml`，与方案文件同一种写法。
+
+| 本页的键 | 在方案文件与 `schema_overrides` 里的位置 |
+| --- | --- |
+| `schema.codetable.*` | `[engine.codetable]`，如 `schema.codetable.frequency.enabled` 写成 `[engine.codetable.frequency] enabled` |
+| `schema.pinyin.*` | `[engine.pinyin]`；双拼专有的 `shuangpin.*` 在 `[engine.pinyin.shuangpin]`，辅助码 `aux_code.*` 在 `[engine.aux_code]` |
+| `schema.mix.*` | `[engine.mixed]` |
+| `schema.english.*` | `[engine.english]` |
+
+- **在设置里改**：方案页的码表、拼音、双拼、混输、英文卡片，标题写着正在设置哪个方案；或选中方案 → 设置 → **方案设置**。方案设置里的内容可以按块（整句、调频、自动造词等）复制到其它同类方案。
+- **共用与分开**：调频、自动造词、语法模型的参数按方案分开，词库与词频数据仍由全拼、双拼、临时拼音共用。拼音类方案共用一份的只有[模糊音](#fuzzy)。混输方案里的码表、拼音行为分别取它的两个成员方案的设置。
+- **旧键名仍可用**：命令栏里照旧写 `schema.codetable.top_code_commit` 这类键，含义是「当前方案的这一项」。当前方案不是这一类时，码表指主码表方案（混输取它的码表成员），拼音指主拼音方案（混输取它的拼音成员），混输指第一个启用的混输方案，英文指英文方案。
+- **不再写进 `config.toml`**：升级后首次启动，旧版写在你 `config.toml` 里的这四段会搬进每个已安装的同类方案（方案里已有的项不动），然后从 `config.toml` 删掉；之后再手写这四段也会这样搬一次。定制版 `data_custom\config.toml` 里的这四段不再读取，见[定制版](/docs/guides/custom-edition#override)。
+- **配置片段不能写**：导入的配置片段、方案包里的 `config_patch.toml` 写了这些键会报错，并提示方案文件里的对应位置。
 
 ## 方案选择
 
@@ -34,7 +55,7 @@ dict_cache_policy = "lock"             # 词库缓存策略：lock = 锁定（�
 
 ## 码表引擎（schema.codetable）
 
-所有码表方案的公共基线。方案可经 `schema_overrides/<方案ID>.toml` 的 `[engine.codetable]` 段逐项覆盖，没写的项跟随这里的值。
+码表方案的设置项，每个码表方案各一份（方案文件与 `schema_overrides` 里写在 `[engine.codetable]` 段），见[方案设置](#scheme-settings)。
 
 ```toml
 [schema.codetable]
@@ -184,7 +205,7 @@ half_life = 0.0          # 热度衰减半衰期（小时），0 = 内置 72 小
 - `promote_prefix` 与 `half_life` **仅 `strategy = "position"` 时生效**，其余策略下设置页会置灰
 - `half_life` 的单位是小时，`0` = 内置 72 小时，见[热度衰减半衰期](/docs/guides/frequency#热度衰减半衰期)
 
-单个方案要与这份全局基线不同，用 `schema_overrides/<方案ID>.toml` 的 `[engine.codetable]` 段覆盖；图形界面入口是[方案级码表配置](/docs/settings/schema#schema-codetable)。
+这一段按方案设置，写在方案文件或 `schema_overrides/<方案ID>.toml` 的 `[engine.codetable.frequency]`；图形界面入口是[方案设置](/docs/settings/schema#scheme-settings)。
 
 ### 英文 [schema.english] <Since v="0.114" /> [#english]
 
@@ -320,7 +341,7 @@ enabled = false          # 自动造词总开关
 
 ## 拼音引擎（schema.pinyin）
 
-所有拼音类方案（全拼 / 双拼 / 混输拼音子方案 / 临时拼音反查）共用。除 `separator` 外无方案级 override——方案文件的 `[pinyin] separator` 会盖过这里的值，不写则回落到这里。出厂就靠它让全拼与双拼分头处置反引号：全拼拿它当分隔符，双拼拿它进辅助码。
+拼音方案的设置项，全拼、双拼各一份（写在 `[engine.pinyin]` 段），见[方案设置](#scheme-settings)。混输里的拼音取它的拼音成员方案的设置，临时拼音取主拼音方案的。出厂全拼拿反引号当音节分隔符，双拼拿它进辅助码。
 
 ```toml
 [schema.pinyin]
@@ -360,7 +381,7 @@ separator = "auto"          # 分隔策略：auto / quote / backtick / none
 enable = false
 min_length = 3
 complete_min_length = 0  # 中文侧有候选时，达到几个字母起也补英文前缀词（0 = 不补）
-exact_position = 0       # 完整单词英文最靠前排第几位（0 = 按方案自动：全拼 1、双拼 2）
+exact_position = 1       # 完整单词英文最靠前排第几位（出厂双拼方案写 2）
 complete_position = 2    # 前缀补全英文最靠前排第几位
 max_count = 2            # 中文侧有候选时英文最多几条
 ```
@@ -370,7 +391,7 @@ max_count = 2            # 中文侧有候选时英文最多几条
 | `enable` | 布尔 | — | `false` | 总开关 |
 | `min_length` | 整数 | — | `3` | 有中文候选时的最小触发长度（`0` = 回退 3）。中文候选为空时不受约束 |
 | `complete_min_length` <Since v="0.128" /> | 整数 | — | `0` | 中文侧有候选时，输入达到几个字母起也补英文前缀词（开时建议 `5`）；`0` = 不补，只在中文侧没有候选时补全。另外只在整串任何切法都切不成完整全拼音节时补；双拼方案下不生效。见[英文补全](/docs/settings/schema/pinyin#english-complete) |
-| `exact_position` <Since v="0.128" /> | 整数 | ≥ 0 | `0` | 完整单词英文最靠前排第几位。`0` = 按方案自动：全拼 1、双拼 2（双拼下 `the`、`good` 这类词几乎都解得出中文，英文不抢首选）；写了非 0 值则全拼双拼都用它。仍先让过开头的完整匹配中文，只会更靠后 |
+| `exact_position` <Since v="0.128" /> | 整数 | ≥ 1 | `1` <Since v="0.134" /> | 完整单词英文最靠前排第几位。出厂双拼方案写的是 `2`（双拼下 `the`、`good` 这类词几乎都解得出中文，英文不抢首选）；没写这一项的第三方双拼方案取 `1`。仍先让过开头的完整匹配中文，只会更靠后 |
 | `complete_position` <Since v="0.128" /> | 整数 | ≥ 1 | `2` | 前缀补全英文最靠前排第几位（`0` = 默认 2），恒在完整单词之后 |
 | `max_count` <Since v="0.128" /> | 整数 | ≥ 1 | `2` | 中文侧有候选时英文最多几条（完整单词优先，再补前缀补全；`0` = 默认 2）；中文侧没有候选时给一页补全，不受此限 |
 
@@ -378,7 +399,7 @@ max_count = 2            # 中文侧有候选时英文最多几条
 
 ## 双拼（schema.pinyin.shuangpin）
 
-双拼相关的**全局**行为，一次配置对所有双拼方案生效。与**方案级** `engine.pinyin.shuangpin`（那里放 `layout`，即某个方案的编码规则）分工不同：这里放的是「这台机器怎么用双拼」的偏好，无方案级 override。
+双拼方案专有的设置项，每个双拼方案各一份，与这个方案的键位布局 `layout` 写在同一段 `[engine.pinyin.shuangpin]`。全拼方案没有这些项。
 
 ```toml
 [schema.pinyin.shuangpin]
@@ -397,7 +418,7 @@ allow_full_pinyin = false   # 双拼方案下额外把击键当全拼再解释�
 
 ## 辅助码（schema.pinyin.aux_code） <Since v="0.118" /> [#aux-code]
 
-在拼音候选上再按**字形**筛一轮：打出「时间」的拼音后，续敲形码只留字形对得上的候选。本段是全局行为基线；用哪张码表由方案文件的 `[engine.aux_code]` 段声明，方案也可用同名段逐字段覆盖本节（缺省回落，与方案级码表配置同一套分层）。
+在拼音候选上再按**字形**筛一轮：打出「时间」的拼音后，续敲形码只留字形对得上的候选。开不开、用哪张码表都按方案设，写在方案的 `[engine.aux_code]` 段。
 
 ```toml
 [schema.pinyin.aux_code]
@@ -455,12 +476,14 @@ files = ["schema:wubi86"]                             # 引用一个码表方案
 - `files` 非空不代表功能开启，总开关仍是上面的 `enabled`。
 - 引用的方案不存在时不会出错：日志告警一次，辅助码进不去。
 
-## 模糊音（schema.pinyin.fuzzy）
+## 模糊音（input.fuzzy） [#fuzzy]
 
-各模糊音配对开关默认全关，需先开 `enabled` 总开关再逐项启用。
+各模糊音配对开关默认全关，需先开 `enabled` 总开关再逐项启用。拼音类方案（全拼、双拼、混输里的拼音、临时拼音）共用这一份。
+
+- 键名由 `schema.pinyin.fuzzy.*` 改为 `input.fuzzy.*` <Since v="0.134" />：旧键名在命令栏里照常可用，`config.toml` 里的旧段启动时自动改名。
 
 ```toml
-[schema.pinyin.fuzzy]
+[input.fuzzy]
 enabled = false
 zh_z = false
 ch_c = false
@@ -687,7 +710,7 @@ enabled = true          # 拼音自动造词总开关
 
 ## 混输（schema.mix）
 
-融合策略，全局唯一，无方案级 override。控制码表 / 拼音 / 英文候选如何在混输方案里融合与竞争上屏。
+混输方案的融合策略，每个混输方案各一份（写在 `[engine.mixed]` 段），见[方案设置](#scheme-settings)。控制码表 / 拼音 / 英文候选如何在混输方案里融合与竞争上屏。
 
 ```toml
 [schema.mix]

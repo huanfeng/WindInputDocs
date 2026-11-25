@@ -7,7 +7,7 @@ import { Since } from "@/components/since";
 
 **方案 → 英文** <Since v="0.114" />。「清风英文」<Since v="0.122" />（方案 ID `english`，0.121 及以前叫「英文」）是一个**普通的可切换方案**，和五笔、拼音一样出现在方案列表里：启用后用循环键或直达热键切过去，输入字母出英文候选（词库补全）。
 
-对应配置段是 `config.toml` 的 `[schema.english]`，完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#english)。
+完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#english)，写在方案文件里时位于 `[engine.english]` 段。临时英文用的是英文方案的这份设置。
 
 <Callout type="info" title="它和「临时英文」不是一回事">
 - **英文方案**——切过去打一整段英文，再切回中文。走常规输入路径，出词库候选，有自己的用户词库与词频

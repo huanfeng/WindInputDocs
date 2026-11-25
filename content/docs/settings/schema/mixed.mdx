@@ -12,7 +12,7 @@ wq    → 你（五笔匹配）
 nihao → 你好（拼音兜底）
 ```
 
-融合策略是**全局唯一配置，无方案级覆盖**，对应 `config.toml` 的 `[schema.mix]` 段。完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#混输schemamix)。
+融合策略**按方案设置**：混输卡设置的是标题里写明的混输方案，别的混输方案在它的[方案设置](/docs/settings/schema#scheme-settings)里改。完整键名与默认值见[方案与引擎配置](/docs/guides/config/schema#混输schemamix)，写在方案文件里时位于 `[engine.mixed]` 段。
 
 ## 混输方案自己没有词库 [#no-own-dict]
 
