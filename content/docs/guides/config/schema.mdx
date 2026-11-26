@@ -499,6 +499,7 @@ ian_iang = false
 uan_uang = false
 un_ong = false
 eng_ong = false
+equal_rank = false
 ```
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
@@ -517,6 +518,7 @@ eng_ong = false
 | `uan_uang` | 布尔 | — | `false` | uan ↔ uang 不分 |
 | `un_ong` <Since v="0.123" /> | 布尔 | — | `false` | un ↔ ong 不分 |
 | `eng_ong` <Since v="0.123" /> | 布尔 | — | `false` | eng ↔ ong 不分 |
+| `equal_rank` <Since v="0.134" /> | 布尔 | — | `false` | 与精确拼音统一词频排序：开启后模糊命中的候选不再被降权，也不让位于精确整词，精确与模糊的词按同一份词频竞争；关闭时精确拼音优先。纠错不受影响 |
 
 ## 纠错与正确拼音提示（input.correction） <Since v="0.128" /> [#correction]
 
