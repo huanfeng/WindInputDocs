@@ -367,6 +367,13 @@ single_code_input = true
 - **非精确匹配模式**：展示码表首页候选，按[每页候选数](/docs/guides/config/ui)分页浏览
 - **精确匹配模式**：最多展示 1 条（与 `single_code_complete`「取首位后续码」同语义）
 
+用 `z` 当引导键（五笔等码表）时：
+
+- 按下 `z` 即进入并展示整表，继续打字母留在特殊模式里；`z` 后接第二个 `z` 等构成 `zz*` 短语前缀时，自动退回正常输入。<Since v="0.134" />
+- 该码表若开了 `z_key_repeat`，整表第 1 位是「重复上次上屏」，关掉它即可取消。
+
+详见[按键配置](/docs/guides/config/keys)。
+
 <Callout type="info" title="仅宜小码表">
 `show_all_on_enter` 面向小符号表。若引用的是大码表（成千上万条），进入时会遍历整表取首页，有一定开销，不建议开启。
 </Callout>
