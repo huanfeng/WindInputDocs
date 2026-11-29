@@ -23,6 +23,12 @@ export const gitConfig = {
 export const releasesUrl = `https://github.com/${mainRepo.user}/${mainRepo.repo}/releases`;
 export const githubUrl = `https://github.com/${mainRepo.user}/${mainRepo.repo}`;
 
+/**
+ * 夸克网盘总分享链接（公开、永久、无提取码）。内含 安装包 / 主题 / 输入方案 / 论坛归档 四个目录，
+ * 下载页的「夸克网盘」卡片指向它。链接失效或更换只改这一处。
+ */
+export const quarkPanUrl = "https://pan.quark.cn/s/7ef7f4a8b0cf";
+
 /** 主程序的 issue 列表。程序本身的问题、需求、Bug 都往这里去。 */
 export const issuesUrl = `${githubUrl}/issues`;
 

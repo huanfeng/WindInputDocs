@@ -1,5 +1,6 @@
 import {
   Apple,
+  Cloud,
   HardDrive,
   type LucideIcon,
   Package,
@@ -24,7 +25,7 @@ import {
   setupDownloadUrl,
   setupFileName,
 } from "@/lib/releases";
-import { releasesUrl } from "@/lib/shared";
+import { quarkPanUrl, releasesUrl } from "@/lib/shared";
 
 // 下载页顶部展示最新版本的更新说明——数据源与直链同为 releases[0]，
 // 不会与 /changelog 漂移。notes 可能为空（同步脚本只写了版本号）。
@@ -193,6 +194,15 @@ export default function DownloadPage() {
               </span>
             </a>
           )}
+          <a
+            href={quarkPanUrl}
+            className="rounded-2xl border px-6 py-3 transition-colors hover:bg-fd-accent"
+          >
+            <span className="block font-medium">夸克网盘下载</span>
+            <span className="mt-0.5 block text-xs text-fd-muted-foreground">
+              历史版本 · 主题 · 方案
+            </span>
+          </a>
         </div>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
           <Link
@@ -418,6 +428,63 @@ export default function DownloadPage() {
         </section>
       )}
 
+      {/* 夸克网盘卡片：直连慢或要旧版本、主题、方案、论坛资料时的备用入口。
+          一条总分享链接，内容按目录自取；版式同 Linux 卡片（左说明、右内容）。 */}
+      <section
+        id="netdisk"
+        className="mt-4 scroll-mt-20 rounded-lg border p-5 md:flex md:items-start md:gap-8"
+      >
+        <div className="md:flex-1">
+          <div className="mb-3 flex items-center gap-2">
+            <Cloud className="size-5 text-fd-primary" aria-hidden />
+            <h2 className="font-semibold">夸克网盘</h2>
+            <span className="rounded-full bg-fd-primary/10 px-2 py-0.5 text-xs font-medium text-fd-primary">
+              备用下载
+            </span>
+          </div>
+          <ul className="flex flex-col gap-1.5 text-sm leading-relaxed text-fd-muted-foreground">
+            <li>直连下载较慢或访问受限时可用，也适合找旧版本和各类资源</li>
+            <li>无需提取码，打开后按目录自取所需文件</li>
+            <li>内容同步自官方发布，更新可能略晚于本页</li>
+          </ul>
+          <a
+            href={quarkPanUrl}
+            className="mt-4 inline-block rounded-2xl border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+          >
+            打开夸克网盘
+          </a>
+        </div>
+        <div className="mt-4 flex flex-col gap-3 md:mt-0 md:w-96">
+          {[
+            {
+              name: "安装包",
+              desc: "全部历史版本，按平台（Windows / macOS / Linux）再按版本分目录，每个包附 sha256 校验文件",
+            },
+            {
+              name: "主题",
+              desc: "主题市场里的主题文件（.wtheme / .toml）",
+            },
+            {
+              name: "输入方案",
+              desc: "市场里的输入方案包（.wpkg），五笔、郑码、虎码、二笔等",
+            },
+            {
+              name: "论坛归档",
+              desc: "已停止注册的旧论坛里的教程，以及用户分享的方案、词库、字体等附件",
+            },
+          ].map((d) => (
+            <div key={d.name} className="rounded-lg border bg-fd-card/50 p-3">
+              <div className="font-semibold text-fd-foreground text-sm">
+                {d.name}
+              </div>
+              <p className="mt-1 text-xs leading-relaxed text-fd-muted-foreground">
+                {d.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <div className="mt-12 rounded-lg border bg-fd-card/50 p-5 text-sm leading-relaxed text-fd-muted-foreground">
         <h2 className="mb-2 font-semibold text-fd-foreground">下载前须知</h2>
         <ul className="list-inside list-disc space-y-1">
@@ -476,6 +543,10 @@ export default function DownloadPage() {
             直连下载较慢或访问受限时，也可从{" "}
             <a href={releasesUrl} className="text-fd-primary hover:underline">
               GitHub Releases
+            </a>{" "}
+            或{" "}
+            <a href="#netdisk" className="text-fd-primary hover:underline">
+              夸克网盘
             </a>{" "}
             获取安装包。
           </li>
