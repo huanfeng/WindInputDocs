@@ -134,7 +134,7 @@ import { Since } from "@/components/since";
 | 用户名 | WebDAV 账号 |
 | 密码 | WebDAV 密码。坚果云等要用**应用密码**而不是登录密码 |
 
-坚果云的 WebDAV 地址形如 `https://dav.jianguoyun.com/dav/<目录>`（此为示例，以坚果云「账户信息 → 安全选项」里的说明为准；应用密码在同一页面生成）。地址里的目录还不存在时，保存配置时会询问是否创建，确认后由清风输入法创建；也可以先在坚果云里自己建好。
+坚果云的 WebDAV 地址形如 `https://dav.jianguoyun.com/dav/<目录>`；只填到 `https://dav.jianguoyun.com/dav/` 时，会自动使用其下的 `WindInput` 目录（坚果云根下不能直接存放文件）（此为示例，以坚果云「账户信息 → 安全选项」里的说明为准；应用密码在同一页面生成）。地址里的目录还不存在时，保存配置时会询问是否创建，确认后由清风输入法创建；也可以先在坚果云里自己建好。
 
 **S3 兼容存储** 需要填：Endpoint、Region（R2 可填 `auto`）、Bucket、路径前缀（可留空）、访问密钥与 Secret，以及寻址方式。MinIO 等自建服务通常要勾选「Path-style」。
 
