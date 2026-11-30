@@ -26,6 +26,10 @@ import {
   setupFileName,
 } from "@/lib/releases";
 import { quarkPanUrl, releasesUrl } from "@/lib/shared";
+import {
+  arm64FileName,
+  windowsArm64Release,
+} from "@/lib/windows-arm64-release";
 
 // 下载页顶部展示最新版本的更新说明——数据源与直链同为 releases[0]，
 // 不会与 /changelog 漂移。notes 可能为空（同步脚本只写了版本号）。
@@ -47,13 +51,16 @@ const latestGroupOldest = latestGroup[latestGroup.length - 1];
 // 还没发过带 Linux 包的版本时为 null：不给 Linux 入口，也不列 Linux 卡片。
 const linux = linuxRelease();
 
+// Windows ARM64 包：latest.json 里没有 exes.arm64（或版本对不上）时为 null，不给入口。
+const winArm64 = windowsArm64Release(currentVersion);
+
 // 安卓版：还没镜像过 APK 时为 null，不列卡片。对外开关见 lib/android-gate.ts——
 // 没打开时卡片仍会渲染，但挂 data-unreleased，默认被 CSS 藏起来，`?preview=1` 才看得到。
 const android = androidRelease();
 
 export const metadata: Metadata = {
   title: "下载",
-  description: "下载清风输入法 Windows / macOS / Linux 安装包",
+  description: "下载清风输入法 Windows（x64 / ARM64）/ macOS / Linux 安装包",
 };
 
 // 卡片只回答「三种形态有什么区别」，不带任何下载入口——直链统一由页首的两个按钮
@@ -123,6 +130,9 @@ const editions: Edition[] = [
     badge: "推荐",
     points: [
       "双击安装，支持自定义路径",
+      ...(winArm64
+        ? ["Windows on ARM 设备请下载 ARM64 版，x64 设备请勿使用"]
+        : []),
       "自动注册输入法组件，创建开始菜单与卸载入口",
       "用户数据保存在 %APPDATA%\\WindInput\\，升级不丢失",
     ],
@@ -159,7 +169,8 @@ export default function DownloadPage() {
           <code className="rounded bg-fd-muted px-1.5 py-0.5 font-mono text-sm">
             v{currentVersion}
           </code>
-          {" · "}Windows 10 / 11（64 位） · macOS 12+
+          {" · "}Windows 10 / 11（{winArm64 ? "x64 / ARM64" : "64 位"}） · macOS
+          12+
           {linux && " · Ubuntu 22.04+ / Deepin 25"}
         </p>
         {/* 两个平台按钮同构：主文字给平台，小字给完整文件名（含版本号）。
@@ -174,6 +185,17 @@ export default function DownloadPage() {
               {setupFileName}
             </span>
           </a>
+          {winArm64 && (
+            <a
+              href={winArm64.url}
+              className="rounded-2xl border px-6 py-3 transition-colors hover:bg-fd-accent"
+            >
+              <span className="block font-medium">下载 Windows ARM64 版</span>
+              <span className="mt-0.5 block font-mono text-xs text-fd-muted-foreground">
+                {arm64FileName(winArm64)}
+              </span>
+            </a>
+          )}
           <a
             href={macDownloadUrl}
             className="rounded-2xl border px-6 py-3 transition-colors hover:bg-fd-accent"

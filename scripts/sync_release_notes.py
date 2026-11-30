@@ -252,6 +252,11 @@ def setup_name(version: str) -> str:
     return f"WindInput-Setup-{version}.exe"
 
 
+def setup_arm64_name(version: str) -> str:
+    """Windows ARM64 安装包文件名。口径与主仓 dev.ps1 / worker/src/env.ts 一致。"""
+    return f"WindInput-Setup-{version}-arm64.exe"
+
+
 def pkg_name(version: str) -> str:
     """macOS 安装包文件名。口径取自线上 latest-mac.json 的实际 pkgUrl。"""
     return f"WindInput-{version}-macOS.pkg"
@@ -284,16 +289,32 @@ def build_latest(
     sha256 = digest.split(":", 1)[1] if digest.startswith("sha256:") else ""
 
     # 键的插入顺序即输出顺序（Python 3.7+），与线上现有文件保持一致
-    return {
+    latest = {
         "version": version,
         "tag": release.get("tag_name") or f"v{version}",
         "channel": channel_of(version),
         url_key: f"{DL_BASE}/{asset_name}",
         "sha256": sha256,
         "size": asset.get("size", 0),
-        "releaseNotesUrl": f"{DL_BASE}/WindInput-{version}-Release.md",
-        "publishedAt": release.get("published_at", ""),
     }
+    # Windows ARM64 以 exes.arm64 并入（顶层 x64 字段不动）。ARM64 客户端只认这一项，
+    # 缺了就收不到更新；下载页也以它是否存在决定给不给 ARM64 入口。
+    if url_key == "exeUrl":
+        arm64 = next(
+            (
+                a
+                for a in release.get("assets", [])
+                if a.get("name") == setup_arm64_name(version)
+            ),
+            None,
+        )
+        if arm64 is not None and (arm64.get("digest") or "").startswith("sha256:"):
+            latest["exes"] = {
+                "arm64": _pkg_entry(arm64, setup_arm64_name(version)),
+            }
+    latest["releaseNotesUrl"] = f"{DL_BASE}/WindInput-{version}-Release.md"
+    latest["publishedAt"] = release.get("published_at", "")
+    return latest
 
 
 def channel_of(version: str) -> str:
