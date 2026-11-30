@@ -1,10 +1,10 @@
 {
-  "version": "0.133.0",
-  "tag": "v0.133.0",
+  "version": "0.134.0",
+  "tag": "v0.134.0",
   "channel": "stable",
-  "pkgUrl": "https://dl.windinput.com/WindInput-0.133.0-macOS.pkg",
-  "sha256": "256cba66becd695c9e3c480d7cbe5d2cc7d5334d2838c7a37b5774caa0113b1b",
-  "size": 56707796,
-  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.133.0-Release.md",
-  "publishedAt": "2026-11-23T09:52:12Z"
+  "pkgUrl": "https://dl.windinput.com/WindInput-0.134.0-macOS.pkg",
+  "sha256": "a5e231c9e677320eaf7cd38b1a9fe8eadb0d9a5ab23446c4d95c469f03944a8f",
+  "size": 62691114,
+  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.134.0-Release.md",
+  "publishedAt": "2026-11-30T10:54:26Z"
 }
