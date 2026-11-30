@@ -176,23 +176,36 @@ export default function DownloadPage() {
         {/* 两个平台按钮同构：主文字给平台，小字给完整文件名（含版本号）。
             文件名用等宽字体——两侧长度恰好相同，按钮宽度自然对齐，不必钉死宽度。 */}
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <a
-            href={setupDownloadUrl}
-            className="rounded-2xl bg-fd-primary px-6 py-3 text-fd-primary-foreground transition-opacity hover:opacity-90"
-          >
-            <span className="block font-medium">下载 Windows 版</span>
-            <span className="mt-0.5 block font-mono text-xs text-fd-primary-foreground/75">
-              {setupFileName}
-            </span>
-          </a>
-          {winArm64 && (
+          {winArm64 ? (
+            // 有 ARM64 包时外观与其他卡一致（标题 + 灰色说明行）：整卡点击下载 x64
+            // （用 stretched link，不嵌套 <a>），说明行里的 ARM64 文字链接浮在其上。
+            <div className="relative rounded-2xl border px-6 py-3 transition-colors hover:bg-fd-accent">
+              <a
+                href={setupDownloadUrl}
+                title={setupFileName}
+                className="block font-medium after:absolute after:inset-0 after:content-['']"
+              >
+                下载 Windows 版
+              </a>
+              <span className="mt-0.5 block font-mono text-xs text-fd-muted-foreground">
+                x64 · ARM 设备请选{" "}
+                <a
+                  href={winArm64.url}
+                  title={arm64FileName(winArm64)}
+                  className="relative underline underline-offset-2 hover:text-fd-foreground"
+                >
+                  ARM64 版
+                </a>
+              </span>
+            </div>
+          ) : (
             <a
-              href={winArm64.url}
+              href={setupDownloadUrl}
               className="rounded-2xl border px-6 py-3 transition-colors hover:bg-fd-accent"
             >
-              <span className="block font-medium">下载 Windows ARM64 版</span>
+              <span className="block font-medium">下载 Windows 版</span>
               <span className="mt-0.5 block font-mono text-xs text-fd-muted-foreground">
-                {arm64FileName(winArm64)}
+                {setupFileName}
               </span>
             </a>
           )}
