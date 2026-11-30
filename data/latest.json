@@ -1,10 +1,10 @@
 {
-  "version": "0.133.0",
-  "tag": "v0.133.0",
+  "version": "0.134.0",
+  "tag": "v0.134.0",
   "channel": "stable",
-  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.133.0.exe",
-  "sha256": "93212f4c172e165ba4c9dac6bdd8afef69ae71a8be1c0124f7e0c4c3c921d352",
-  "size": 33633312,
-  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.133.0-Release.md",
-  "publishedAt": "2026-11-23T09:52:12Z"
+  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.134.0.exe",
+  "sha256": "3932c5f4c13aa6a24f0af10fd864583d2c4c6e33e79a6b44a0fb8c12b4df0ac3",
+  "size": 36014264,
+  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.134.0-Release.md",
+  "publishedAt": "2026-11-30T10:54:26Z"
 }
