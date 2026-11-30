@@ -5,7 +5,7 @@ description: 系统要求、标准安装与便捷模式、卸载，以及升级�
 
 ## 系统要求
 
-- Windows 10 / Windows 11（64 位）
+- Windows 10 / Windows 11（x64 或 ARM64，不支持 32 位系统）
 
 安装包从[下载页](/download)获取；第三方码表方案（五笔 98、新世纪、虎码等）见码表仓库
 [WindInputCodeTable](https://github.com/huanfeng/WindInputCodeTable)。
@@ -33,6 +33,19 @@ description: 系统要求、标准安装与便捷模式、卸载，以及升级�
 ### 标准安装（推荐）
 
 把程序注册到系统：注册 TSF 输入法组件、创建开始菜单快捷方式与卸载入口、登记开机启动。这是绝大多数人该选的。
+
+### Windows on ARM（ARM64）<Since v="0.134" /> [#arm64]
+
+骁龙等 ARM 处理器的 Windows 设备（Surface Pro / Laptop 的 ARM 版、各家 Copilot+ PC 等）请下载 **ARM64 专用安装包** `WindInput-Setup-x.x.x-arm64.exe`，在[下载页](/download)单独提供。安装步骤与上文完全相同。
+
+- **按设备架构选包**：x64 设备装 x64 包，ARM 设备装 ARM64 包，两者不通用。ARM64 包在 x64 的 Windows 上无法加载，**不要装错**。不确定的话，看「设置 → 系统 → 关于」里的「系统类型」
+- **ARM64 包里的程序都是原生的**，服务、设置、词库等全部以 ARM64 原生运行；输入法组件同时带 x64、x86 实现，所以 ARM 设备上仿真运行的 x64 / x86 应用也能正常输入
+- **在线更新按架构分别取包**：ARM64 版的「检查更新」只会拿到 ARM64 包；此前在 ARM 设备上装了 x64 包的，检查更新时会改取 ARM64 原生包
+- **已经装了 x64 包的 ARM 设备**：可以继续用，也可以直接运行 ARM64 安装包覆盖安装，数据目录与配置原样保留
+
+<Callout type="warn" title="ARM64 版还在早期阶段">
+0.134 才开始提供 ARM64 包，目前验证的真机有限，部分宿主程序下的行为尚未覆盖。遇到安装失败、输入法不出现、候选窗异常等情况，请到 [GitHub Issues](https://github.com/huanfeng/WindInput/issues) 或论坛说明设备型号与系统版本，并附上[日志](/docs/reference/report-logs)，帮助我们补齐。
+</Callout>
 
 ### 便捷模式 [#portable]
 

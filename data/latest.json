@@ -5,6 +5,13 @@
   "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.134.0.exe",
   "sha256": "3932c5f4c13aa6a24f0af10fd864583d2c4c6e33e79a6b44a0fb8c12b4df0ac3",
   "size": 36014264,
+  "exes": {
+    "arm64": {
+      "url": "https://dl.windinput.com/WindInput-Setup-0.134.0-arm64.exe",
+      "sha256": "af6c15cc61437ccca9c6c463fd8bf7503b583b192cc52857fdbeabcc18a1e6b6",
+      "size": 35171544
+    }
+  },
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.134.0-Release.md",
   "publishedAt": "2026-11-30T10:54:26Z"
 }
