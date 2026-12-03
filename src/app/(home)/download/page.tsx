@@ -355,7 +355,7 @@ export default function DownloadPage() {
           </summary>
           <div className="mt-4 flex flex-col gap-3 text-sm leading-relaxed">
             <p className="text-fd-muted-foreground">
-              可能不稳定，升级前请先备份用户数据。测试版装在正式版之上；也可以在输入法的「检查更新」里打开「接收测试版」，由程序提示升级。回退到正式版的方法见{" "}
+              可能不稳定，升级前请先备份用户数据。测试版装在正式版之上；也可以在设置工具「关于」页的「检查更新」对话框里打开「接收测试版」，由程序提示升级。回退到正式版的方法见{" "}
               <Link
                 href="/docs/reference/faq#beta"
                 className="text-fd-primary hover:underline"
