@@ -13,5 +13,21 @@
     }
   },
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.135.0-Release.md",
-  "publishedAt": "2026-12-01T07:15:23Z"
+  "publishedAt": "2026-12-01T07:15:23Z",
+  "beta": {
+    "version": "0.135.1-beta.1",
+    "tag": "0.135.1-beta.1",
+    "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.135.1-beta.1.exe",
+    "sha256": "c4b1fe7b5a7bff574537151bf84bbfccc167bcf3cd9ea034181a910409d4c8b9",
+    "size": 85,
+    "exes": {
+      "arm64": {
+        "url": "https://dl.windinput.com/WindInput-Setup-0.135.1-beta.1-arm64.exe",
+        "sha256": "6e60db3c91e99989f8f58fc0b15838583c01a1733b888e59e20860b2b345a3ee",
+        "size": 91
+      }
+    },
+    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.135.1-beta.1-Release.md",
+    "publishedAt": "2026-12-03T07:26:48Z"
+  }
 }

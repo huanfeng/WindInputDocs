@@ -27,5 +27,35 @@
     }
   },
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.135.0-Release.md",
-  "publishedAt": "2026-12-01T07:15:23Z"
+  "publishedAt": "2026-12-01T07:15:23Z",
+  "beta": {
+    "version": "0.135.1-beta.1",
+    "tag": "0.135.1-beta.1",
+    "debs": {
+      "amd64": {
+        "url": "https://dl.windinput.com/WindInput-0.135.1-beta.1-linux-amd64.deb",
+        "sha256": "4f949296df02920e43b69861b576c649817bc5edd1cab6e6bcd3a4e8dfeab78a",
+        "size": 91
+      },
+      "arm64": {
+        "url": "https://dl.windinput.com/WindInput-0.135.1-beta.1-linux-arm64.deb",
+        "sha256": "a1b28c9eec0ee24ac82413de0471978e3778a69a65cc777cdd18fec419e6d7b3",
+        "size": 91
+      }
+    },
+    "rpms": {
+      "x86_64": {
+        "url": "https://dl.windinput.com/WindInput-0.135.1-beta.1-linux-x86_64.rpm",
+        "sha256": "11420f5d4cffaff2820f4843b4fcc0d1530c081d3bdc442de99bd632b0eefa6f",
+        "size": 92
+      },
+      "aarch64": {
+        "url": "https://dl.windinput.com/WindInput-0.135.1-beta.1-linux-aarch64.rpm",
+        "sha256": "b3edfc50ee41ba27c11536553b40eaee33e33e51873e4719cfecc1dff0470c8b",
+        "size": 93
+      }
+    },
+    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.135.1-beta.1-Release.md",
+    "publishedAt": "2026-12-03T07:26:48Z"
+  }
 }
