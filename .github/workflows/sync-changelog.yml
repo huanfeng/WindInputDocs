@@ -2,6 +2,9 @@ name: Sync Changelog from Release
 
 # 主仓 WindInput 发布 Release 时通过 repository_dispatch 触发，
 # 从 Release body 的 user-facing 标记块提取更新说明写入 data/releases.json。
+# 测试版（版本号带后缀）同样走 changelog-updated：只写 data/latest*.json 的 beta 子对象，
+# 不动 releases.json。测试版撤回时 client_payload 带 withdraw_beta: true，此时 Release
+# 可能已删除或转草稿，不再拉取，只按 tag 清掉 beta。
 # schedule 是兜底：跨仓 dispatch 事件偶发丢失时，第二天定时任务会补上。
 
 on:
@@ -34,11 +37,13 @@ jobs:
 
       - name: Fetch release
         id: release
+        if: format('{0}', github.event.client_payload.withdraw_beta) != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # repository_dispatch 走 client_payload，手动触发走 inputs，定时触发两者皆空
           TAG: ${{ github.event.client_payload.tag || inputs.tag }}
         run: |
+          # 只有显式给出 tag（含测试版 tag）才可能新增 beta；定时兜底永远只取最新正式版。
           if [ -n "$TAG" ]; then
             gh api "repos/huanfeng/WindInput/releases/tags/$TAG" > /tmp/release.json
           else
@@ -62,7 +67,20 @@ jobs:
 
       - name: Sync release notes into data/releases.json
         id: sync
+        if: format('{0}', github.event.client_payload.withdraw_beta) != 'true'
         run: python3 scripts/sync_release_notes.py /tmp/release.json
+
+      # 撤回：不拉 Release，只清 beta.tag 匹配的清单；没有匹配则无改动，下面的 PR 步骤不会建 PR。
+      - name: Withdraw beta from data/latest*.json
+        if: format('{0}', github.event.client_payload.withdraw_beta) == 'true'
+        env:
+          WITHDRAW_TAG: ${{ github.event.client_payload.tag }}
+        run: |
+          if [ -z "$WITHDRAW_TAG" ]; then
+            echo "::error::withdraw_beta 缺少 tag"
+            exit 1
+          fi
+          python3 scripts/sync_release_notes.py --withdraw-beta "$WITHDRAW_TAG"
 
       - name: Create PR
         id: create-pr
@@ -70,13 +88,14 @@ jobs:
         with:
           # 用 PAT 而非 GITHUB_TOKEN，否则创建的 PR 不会触发 docs.yml 校验
           token: ${{ secrets.WINDINPUT_REPO_DISPATCH_TOKEN }}
-          title: "docs: 同步更新日志 ${{ steps.release.outputs.tag }}"
+          title: "docs: 同步更新日志 ${{ steps.release.outputs.tag || github.event.client_payload.tag }}"
           branch: auto/sync-changelog
-          commit-message: "docs: 同步更新日志 ${{ steps.release.outputs.tag }}"
+          commit-message: "docs: 同步更新日志 ${{ steps.release.outputs.tag || github.event.client_payload.tag }}"
           body: |
             自动从 GitHub Release 提取用户向更新说明，写入 `data/releases.json`。
 
             该文件同时驱动 `/changelog` 更新记录页与 `/download` 下载直链版本号。
+            测试版只改 `data/latest*.json` 的 `beta` 子对象；撤回测试版时清除对应 `beta`。
           labels: documentation
 
       - name: Enable auto-merge (rebase)

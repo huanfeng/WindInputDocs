@@ -3,10 +3,16 @@
 
 用法：
     python3 scripts/sync_release_notes.py <release.json>
+    python3 scripts/sync_release_notes.py --withdraw-beta <tag>
+
+--withdraw-beta：测试版撤回时调用，不读 Release（它的包可能已删、Release 可能已不可取），
+只把 beta.tag 等于 <tag> 的 data/latest*.json 里的 `beta` 清掉。
 
 <release.json> 是 `gh api repos/huanfeng/WindInput/releases/...` 的原始输出。
 
 约定：
+- 预发布（版本号带 `-`）只写三份 data/latest*.json 的 `beta` 子对象，不碰 releases.json、
+  顶层字段与安卓数据；正式版发布时按「beta.version <= 正式版」清掉已转正的 beta。
 - Release body 中用 `<!-- user-facing:start -->` / `<!-- user-facing:end -->`
   包裹面向用户的更新说明（主仓侧的既有约定，本脚本不改变它）。
 - 标记块是 Markdown。站点的 notes 是字符串数组：标题行保留 `#` 前缀（前端渲染成
@@ -74,8 +80,14 @@ MARKER_BLOCK_RE = re.compile(
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--withdraw-beta":
+        withdraw_beta(sys.argv[2])
+        return
     if len(sys.argv) < 2:
-        print(f"Usage: {sys.argv[0]} <release.json>", file=sys.stderr)
+        print(
+            f"Usage: {sys.argv[0]} <release.json> | --withdraw-beta <tag>",
+            file=sys.stderr,
+        )
         sys.exit(1)
 
     with open(sys.argv[1], encoding="utf-8") as f:
@@ -86,11 +98,11 @@ def main():
         print("ERROR: release 缺少 tag_name", file=sys.stderr)
         sys.exit(1)
 
-    # 预发布（beta / rc 等）只走 GitHub 预发布，不进站：安装包不在 dl.windinput.com，写进
-    # releases.json 会让下载直链 404、更新记录与版本徽章显示测试版。
-    # 判据与主仓各关卡一致：版本号带 `-` 即预发布（channel_of 只认 alpha / beta / rc）。
-    if "-" in version:
-        print(f"v{version} 是预发布版本，不同步到文档站。")
+    # 预发布（beta / rc 等）只写 latest*.json 的 beta 子对象：安装包在 dl.windinput.com，
+    # 但 releases.json（更新记录、版本徽章、下载直链）只认正式版，不能写进去。
+    # 判据与主仓各关卡一致：版本号带 `-` 即预发布。
+    if is_prerelease(version):
+        sync_beta(release, version)
         return
 
     raw_date = release.get("published_at", "")
@@ -143,6 +155,151 @@ def sync_latest(release: dict, version: str) -> None:
     ):
         write_latest(release, version, path, asset_name, url_key)
     write_latest_linux(release, version)
+    reconcile_beta(version)
+
+
+def semver_key(v: str) -> tuple:
+    """semver 排序键（与主仓 merge_update_manifest.semver_key 同语义）。
+
+    预发布段按 `.` 分，纯数字段按数值比；正式版大于同号预发布；`+build` 忽略。
+    不复用 version_key：那个只保证「正式版排在同号预发布前」，beta.10 与 beta.2 会比错。
+    """
+    core, _, pre = v.split("+", 1)[0].partition("-")
+    nums = tuple(int(x) for x in core.split("."))
+    if not pre:
+        return (nums, (1,))
+    ids = tuple((0, int(x), "") if x.isdigit() else (1, 0, x) for x in pre.split("."))
+    return (nums, (0, ids))
+
+
+def is_prerelease(v: str) -> bool:
+    return "-" in v.split("+", 1)[0]
+
+
+def _read_json(path: str):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _write_json(path: str, data: dict) -> None:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def _carry_beta(path: str, latest: dict) -> None:
+    """正式版整份重写清单时，沿用旧清单里的 beta（是否已转正由 reconcile_beta 判）。"""
+    if os.path.exists(path):
+        beta = _read_json(path).get("beta")
+        if isinstance(beta, dict):
+            latest["beta"] = beta
+
+
+def _beta_valid(entry: dict) -> bool:
+    """包字段的最低校验：宁可不写 beta，也不写出校验值为空的条目。"""
+    sha_ok = lambda v: isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v)  # noqa: E731
+    size_ok = lambda v: isinstance(v, int) and not isinstance(v, bool) and v > 0  # noqa: E731
+    if "exeUrl" in entry or "pkgUrl" in entry:
+        if not (sha_ok(entry.get("sha256")) and size_ok(entry.get("size"))):
+            return False
+    for key in ("exes", "debs", "rpms"):
+        for e in entry.get(key, {}).values():
+            if not (sha_ok(e.get("sha256")) and size_ok(e.get("size"))):
+                return False
+    return True
+
+
+def build_beta_entry(
+    release: dict, version: str, asset_name: str, url_key: str
+) -> dict | None:
+    """同 build_latest，但不带 `channel`（beta 子对象不需要）。缺包返回 None。"""
+    entry = build_latest(release, version, asset_name, url_key)
+    if entry is None:
+        return None
+    entry.pop("channel", None)
+    return entry
+
+
+def _write_beta(path: str, entry: dict | None, version: str) -> None:
+    """把 beta 写进某平台清单顶层之外的 `beta` 键。
+
+    缺包、无正式版底座、校验值不全、版本不合不变量，都只告警并保持原文件：
+    beta 不能让清单变成客户端会拒收或下载 404 的形态。顶层字段一律不动。
+    """
+    name = os.path.basename(path)
+    if entry is None or not _beta_valid(entry):
+        print(
+            f"::warning::v{version} 的 Release 里没有完整可用的 {name} 对应安装包，"
+            f"{name} 的 beta 保持不变。",
+            file=sys.stderr,
+        )
+        return
+    if not os.path.exists(path):
+        print(f"::warning::{name} 不存在（没有正式版底座），跳过该平台 beta。", file=sys.stderr)
+        return
+    base = _read_json(path)
+    if not is_prerelease(version) or semver_key(version) <= semver_key(base.get("version", "0")):
+        print(
+            f"::warning::beta v{version} 不大于 {name} 的正式版 v{base.get('version')}，不写入。",
+            file=sys.stderr,
+        )
+        return
+    if base.get("beta") == entry:
+        print(f"{name} 的 beta 无变化。")
+        return
+    base["beta"] = entry
+    _write_json(path, base)
+    print(f"已更新 {name} 的 beta → v{version}")
+
+
+def sync_beta(release: dict, version: str) -> None:
+    """预发布：只写三份 latest*.json 的 `beta`，不碰 releases.json / 顶层字段 / 安卓数据。"""
+    _write_beta(
+        LATEST_JSON,
+        build_beta_entry(release, version, setup_name(version), "exeUrl"),
+        version,
+    )
+    _write_beta(
+        LATEST_MAC_JSON,
+        build_beta_entry(release, version, pkg_name(version), "pkgUrl"),
+        version,
+    )
+    linux = build_latest_linux(release, version)
+    if linux is not None:
+        linux.pop("channel", None)
+    _write_beta(LATEST_LINUX_JSON, linux, version)
+
+
+def _manifests() -> list[str]:
+    return [p for p in (LATEST_JSON, LATEST_MAC_JSON, LATEST_LINUX_JSON) if os.path.exists(p)]
+
+
+def reconcile_beta(version: str) -> None:
+    """正式版 V 发布后：beta.version <= V 的 beta 已转正，删；更新的 beta 保留（热修不清它）。"""
+    for path in _manifests():
+        data = _read_json(path)
+        beta = data.get("beta")
+        if not isinstance(beta, dict):
+            continue
+        try:
+            stale = semver_key(beta.get("version", "")) <= semver_key(version)
+        except (ValueError, AttributeError):
+            stale = True  # 解析不了的 beta 留着只会误导客户端
+        if stale:
+            del data["beta"]
+            _write_json(path, data)
+            print(f"已清除 {os.path.basename(path)} 的 beta（v{version} 已发布）。")
+
+
+def withdraw_beta(tag: str) -> None:
+    """测试版撤回：清掉 beta.tag 等于 tag 的清单里的 beta，其余原样，没有匹配也不报错。"""
+    for path in _manifests():
+        data = _read_json(path)
+        beta = data.get("beta")
+        if isinstance(beta, dict) and beta.get("tag") == tag:
+            del data["beta"]
+            _write_json(path, data)
+            print(f"已撤回 {os.path.basename(path)} 的 beta {tag}。")
 
 
 def deb_name(version: str, arch: str) -> str:
@@ -207,6 +364,7 @@ def write_latest_linux(release: dict, version: str) -> None:
             file=sys.stderr,
         )
         return
+    _carry_beta(LATEST_LINUX_JSON, latest)
     if os.path.exists(LATEST_LINUX_JSON):
         with open(LATEST_LINUX_JSON, encoding="utf-8") as f:
             if json.load(f) == latest:
@@ -235,6 +393,7 @@ def write_latest(
         )
         return
 
+    _carry_beta(path, latest)
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             if json.load(f) == latest:
