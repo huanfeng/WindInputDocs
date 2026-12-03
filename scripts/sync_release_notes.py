@@ -6,7 +6,7 @@
     python3 scripts/sync_release_notes.py --withdraw-beta <tag>
 
 --withdraw-beta：测试版撤回时调用，不读 Release（它的包可能已删、Release 可能已不可取），
-只把 beta.tag 等于 <tag> 的 data/latest*.json 里的 `beta` 清掉。
+只把 beta 正是 <tag> 的 data/latest*.json 里的 `beta` 清掉（有无开头的 v 都认）。
 
 <release.json> 是 `gh api repos/huanfeng/WindInput/releases/...` 的原始输出。
 
@@ -291,12 +291,22 @@ def reconcile_beta(version: str) -> None:
             print(f"已清除 {os.path.basename(path)} 的 beta（v{version} 已发布）。")
 
 
+def _strip_v(tag):
+    return tag[1:] if isinstance(tag, str) and tag.startswith("v") else tag
+
+
 def withdraw_beta(tag: str) -> None:
-    """测试版撤回：清掉 beta.tag 等于 tag 的清单里的 beta，其余原样，没有匹配也不报错。"""
+    """测试版撤回：清掉 beta 正是 tag 的清单里的 beta，其余原样，没有匹配也不报错。
+
+    两边都去掉开头的 `v` 再比（R2 侧同样按 `${TAG#v}` 比），也认 beta.version。
+    """
+    want = _strip_v(tag.strip())
+    if not want:
+        raise SystemExit("--withdraw-beta 缺少 tag")
     for path in _manifests():
         data = _read_json(path)
         beta = data.get("beta")
-        if isinstance(beta, dict) and beta.get("tag") == tag:
+        if isinstance(beta, dict) and want in (_strip_v(beta.get("tag")), beta.get("version")):
             del data["beta"]
             _write_json(path, data)
             print(f"已撤回 {os.path.basename(path)} 的 beta {tag}。")

@@ -227,11 +227,34 @@ class WithdrawTest(_Base):
 
     def test_withdraw_only_matching_platform(self):
         d = self.load("latest-mac.json")
-        d["beta"]["tag"] = "v0.136.0-beta.9"
+        d["beta"].update(version="0.136.0-beta.1", tag="v0.136.0-beta.1")
         (self.tmp / "latest-mac.json").write_text(json.dumps(d), encoding="utf-8")
         s.withdraw_beta("v" + BETA_V)
         self.assertIn("beta", self.load("latest-mac.json"))
         self.assertNotIn("beta", self.load("latest.json"))
+
+    def test_withdraw_tag_without_v_prefix(self):
+        s.withdraw_beta(BETA_V)
+        self.assertEqual(self.files(), {**self.stable_snapshot})
+
+    def test_withdraw_matches_stored_tag_without_v(self):
+        d = self.load("latest.json")
+        d["beta"]["tag"] = BETA_V
+        (self.tmp / "latest.json").write_text(json.dumps(d), encoding="utf-8")
+        s.withdraw_beta("v" + BETA_V)
+        self.assertNotIn("beta", self.load("latest.json"))
+
+    def test_withdraw_matches_on_version_when_tag_missing(self):
+        d = self.load("latest.json")
+        del d["beta"]["tag"]
+        (self.tmp / "latest.json").write_text(json.dumps(d), encoding="utf-8")
+        s.withdraw_beta("v" + BETA_V)
+        self.assertNotIn("beta", self.load("latest.json"))
+
+    def test_withdraw_mismatch_without_v_is_noop(self):
+        snap = self.files()
+        s.withdraw_beta("0.136.0-beta.1")
+        self.assertEqual(self.files(), snap)
 
     def test_withdraw_without_beta_noop(self):
         s.withdraw_beta("v" + BETA_V)
