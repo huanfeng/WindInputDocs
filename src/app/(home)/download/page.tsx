@@ -30,6 +30,7 @@ import {
   arm64FileName,
   windowsArm64Release,
 } from "@/lib/windows-arm64-release";
+import { windowsBetaRelease } from "@/lib/windows-beta-release";
 
 // 下载页顶部展示最新版本的更新说明——数据源与直链同为 releases[0]，
 // 不会与 /changelog 漂移。notes 可能为空（同步脚本只写了版本号）。
@@ -53,6 +54,10 @@ const linux = linuxRelease();
 
 // Windows ARM64 包：latest.json 里没有 exes.arm64（或版本对不上）时为 null，不给入口。
 const winArm64 = windowsArm64Release(currentVersion);
+
+// Windows 测试版：data/latest.json 有 beta 且版本带预发布后缀、大于正式版时才有，
+// 否则为 null、不渲染区块。直链沿用清单里的地址（dl.windinput.com/<包名>）。
+const winBeta = windowsBetaRelease();
 
 // 安卓版：还没镜像过 APK 时为 null，不列卡片。对外开关见 lib/android-gate.ts——
 // 没打开时卡片仍会渲染，但挂 data-unreleased，默认被 CSS 藏起来，`?preview=1` 才看得到。
@@ -326,6 +331,76 @@ export default function DownloadPage() {
           </div>
         ))}
       </div>
+
+      {/* 测试版：默认折叠，正式版入口不受影响。仅 Windows 提供，清单里没有 beta 时整块不渲染。 */}
+      {winBeta && (
+        <details
+          id="beta"
+          className="group mt-4 scroll-mt-20 rounded-lg border bg-fd-card/50 p-5"
+        >
+          <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 font-semibold">
+            <span>测试版</span>
+            <span className="font-mono text-fd-primary">
+              v{winBeta.version}
+            </span>
+            <span className="text-sm font-normal text-fd-muted-foreground">
+              Windows · 想先试新功能时再看
+            </span>
+            <span
+              aria-hidden
+              className="ml-auto text-fd-muted-foreground transition-transform group-open:rotate-90"
+            >
+              ›
+            </span>
+          </summary>
+          <div className="mt-4 flex flex-col gap-3 text-sm leading-relaxed">
+            <p className="text-fd-muted-foreground">
+              可能不稳定，升级前请先备份用户数据。测试版装在正式版之上；也可以在输入法的「检查更新」里打开「接收测试版」，由程序提示升级。回退到正式版的方法见{" "}
+              <Link
+                href="/docs/reference/faq#beta"
+                className="text-fd-primary hover:underline"
+              >
+                测试版与回退
+              </Link>
+              。
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <a
+                href={winBeta.exeUrl}
+                className="rounded-full border px-3 py-1 transition-colors hover:bg-fd-accent"
+              >
+                x64
+                {winBeta.size > 0 && (
+                  <span className="ml-1.5 text-xs text-fd-muted-foreground">
+                    {sizeMb(winBeta.size)}
+                  </span>
+                )}
+              </a>
+              {winBeta.arm64 && (
+                <a
+                  href={winBeta.arm64.url}
+                  className="rounded-full border px-3 py-1 transition-colors hover:bg-fd-accent"
+                >
+                  ARM64
+                  {winBeta.arm64.size > 0 && (
+                    <span className="ml-1.5 text-xs text-fd-muted-foreground">
+                      {sizeMb(winBeta.arm64.size)}
+                    </span>
+                  )}
+                </a>
+              )}
+              {winBeta.releaseNotesUrl && (
+                <a
+                  href={winBeta.releaseNotesUrl}
+                  className="rounded-full border px-3 py-1 transition-colors hover:bg-fd-accent"
+                >
+                  更新说明
+                </a>
+              )}
+            </div>
+          </div>
+        </details>
+      )}
 
       {/* Linux 卡片：下载直链集中在这一张里（deb / rpm × 两个架构），顶部按钮锚到这里。
           通栏、左说明右链接，免得 4 个链接把单列卡片撑得比别的卡片高一截。 */}
