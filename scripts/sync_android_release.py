@@ -18,6 +18,9 @@
 - APK 镜像在 R2 桶根（WindInputAndroid-<版本>.apk，经下载网关计数），文件名与电脑版安装包不重叠。
 - Release 正文没有 user-facing 标记块：用户向说明是正文里「## 校验」之前的部分
   （见安卓仓 release.yml 的「生成 Release Notes」）。
+- latest-android.json 与电脑版清单同构：**顶层 = 最新正式版**，更新的预发布放在 `beta` 子对象
+  （应用内「接收测试版更新」才看它）。预发布只写 `beta`，不动顶层；正式版发布后顶层整份重写、
+  沿用仍更新的 `beta`，`beta` 不大于该正式版（已转正）就删。
 - 只写 data/，**不决定页面显不显示**——那是 src/lib/android-gate.ts 的事。
 """
 
@@ -28,7 +31,7 @@ import sys
 from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sync_release_notes import DL_BASE, normalize, to_notes, version_key  # noqa: E402
+from sync_release_notes import DL_BASE, normalize, semver_key, to_notes, version_key  # noqa: E402
 
 DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 LATEST = os.path.join(DATA_DIR, "latest-android.json")
@@ -122,10 +125,6 @@ def main() -> None:
     releases.sort(key=lambda r: version_key(r["version"]), reverse=True)
     write_json(RELEASES, releases)
 
-    # 只在同步的确实是最新版时才改 latest：补同步旧 tag 不该把下载页指回旧版
-    if releases[0]["version"] != version:
-        print(f"v{version} 不是最新版（当前 v{releases[0]['version']}），跳过 latest-android.json。")
-        return
     latest = build_latest(release, version)
     if latest is None:
         # APK 还没传完就触发了：保留旧文件，指向上一个可用版本好过写出 404 的新文件
@@ -135,7 +134,46 @@ def main() -> None:
             file=sys.stderr,
         )
         return
+
+    if latest["channel"] == "preview":
+        write_beta(latest, version)
+        return
+
+    # 正式版：只在它是最新的正式版时才改顶层（补同步旧 tag 不该把下载页指回旧版；
+    # 更新的预发布不算，它归 beta）
+    stable = [r for r in releases if r.get("channel") == "stable"]
+    if stable and stable[0]["version"] != version:
+        print(f"v{version} 不是最新正式版（当前 v{stable[0]['version']}），跳过 latest-android.json。")
+        return
+    old = read_json(LATEST, {})
+    beta = old.get("beta")
+    # 沿用仍比这个正式版新的 beta；已转正（<= 正式版）或解析不了的丢掉
+    try:
+        if isinstance(beta, dict) and semver_key(beta.get("version", "")) > semver_key(version):
+            latest["beta"] = beta
+    except (ValueError, AttributeError):
+        pass
     write_json(LATEST, latest)
+
+
+def write_beta(entry: dict, version: str) -> None:
+    """预发布 → latest-android.json 的 `beta`。没有正式版底座、或不比底座新，只告警不写。"""
+    entry = {k: v for k, v in entry.items() if k != "channel"}
+    if not re.fullmatch(r"[0-9a-f]{64}", entry.get("sha256") or "") or not entry.get("size"):
+        print(f"::warning::v{version} 的 APK 校验值或大小缺失，beta 保持不变。", file=sys.stderr)
+        return
+    base = read_json(LATEST, None)
+    if base is None:
+        print("::warning::latest-android.json 不存在（没有正式版底座），跳过 beta。", file=sys.stderr)
+        return
+    if semver_key(version) <= semver_key(base.get("version", "0")):
+        print(f"::warning::beta v{version} 不大于正式版 v{base.get('version')}，不写入。", file=sys.stderr)
+        return
+    if base.get("beta") == entry:
+        print("latest-android.json 的 beta 无变化。")
+        return
+    base["beta"] = entry
+    write_json(LATEST, base)
 
 
 if __name__ == "__main__":
