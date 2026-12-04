@@ -251,6 +251,14 @@ export default function DownloadPage() {
           >
             安装指引
           </Link>
+          {android && androidPublic && (
+            <a
+              href="#android"
+              className="rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+            >
+              安卓预览版 ↓
+            </a>
+          )}
           {linux && (
             <Link
               href="/docs/reference/linux"
@@ -521,12 +529,12 @@ export default function DownloadPage() {
                     {sizeMb(android.size)}
                   </span>
                 </a>
-                <a
-                  href={android.releaseNotesUrl}
+                <Link
+                  href="/changelog/android"
                   className="rounded-full border px-3 py-1 text-sm transition-colors hover:bg-fd-accent"
                 >
-                  更新说明
-                </a>
+                  更新记录
+                </Link>
               </div>
               {android.sha256 && (
                 <p className="mt-2 break-all font-mono text-xs text-fd-muted-foreground">

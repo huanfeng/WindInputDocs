@@ -37,3 +37,25 @@ export function androidRelease(): AndroidRelease | null {
   }
   return data as AndroidRelease;
 }
+
+export interface AndroidChangelogEntry {
+  version: string;
+  date?: string;
+  channel?: "preview" | "stable";
+  /** 标题行保留 `## ` 前缀，同电脑版 releases.json */
+  notes: string[];
+}
+
+/** 安卓版的更新记录（data/releases-android.json，新到旧）。文件缺失或坏了返回空。 */
+export function androidChangelog(): AndroidChangelogEntry[] {
+  const file = path.join(process.cwd(), "data", "releases-android.json");
+  if (!fs.existsSync(file)) return [];
+  try {
+    const data = JSON.parse(fs.readFileSync(file, "utf8"));
+    return Array.isArray(data)
+      ? data.filter((e): e is AndroidChangelogEntry => !!e?.version)
+      : [];
+  } catch {
+    return [];
+  }
+}

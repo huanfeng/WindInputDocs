@@ -21,6 +21,13 @@ export default function ChangelogPage() {
         <a href={releasesUrl} className="text-fd-primary hover:underline">
           GitHub Releases
         </a>
+        。Android 版的更新见{" "}
+        <Link
+          href="/changelog/android"
+          className="text-fd-primary hover:underline"
+        >
+          Android 版更新记录
+        </Link>
         。
       </p>
 
