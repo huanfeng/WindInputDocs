@@ -1,17 +1,17 @@
 {
-  "version": "0.135.0",
-  "tag": "v0.135.0",
+  "version": "0.136.0",
+  "tag": "v0.136.0",
   "channel": "stable",
-  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.135.0.exe",
-  "sha256": "a221c8c8b940c4eca103a6e3251fe223d089dfaeed79f114c7d63eab89d36602",
-  "size": 36084408,
+  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.136.0.exe",
+  "sha256": "186b6021ecf400267209dce90901ae38ea131a2d394afe29bd3f72e899b0645d",
+  "size": 36120832,
   "exes": {
     "arm64": {
-      "url": "https://dl.windinput.com/WindInput-Setup-0.135.0-arm64.exe",
-      "sha256": "4107f7b77597c02b82a3f2bb19b37a2ac54607836904d2fc9cbfd903ef0f6ca2",
-      "size": 35247304
+      "url": "https://dl.windinput.com/WindInput-Setup-0.136.0-arm64.exe",
+      "sha256": "4a5f381ce42ae4ffff1860d6cea664feb75d83515cdf07d45f73f4b5e5373eab",
+      "size": 35270376
     }
   },
-  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.135.0-Release.md",
-  "publishedAt": "2026-12-01T07:15:23Z"
+  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
+  "publishedAt": "2026-12-04T06:03:35Z"
 }
