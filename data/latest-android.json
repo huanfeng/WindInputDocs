@@ -1,12 +1,12 @@
 {
-  "version": "0.5.3",
-  "tag": "v0.5.3",
+  "version": "0.5.4-beta.1",
+  "tag": "v0.5.4-beta.1",
   "channel": "preview",
-  "apkUrl": "https://dl.windinput.com/WindInputAndroid-0.5.3.apk",
-  "sha256": "15bb2d29c4fab46a9388d48600611e9c55211740ba01e8657356b2115b8ef8c0",
-  "size": 43929240,
+  "apkUrl": "https://dl.windinput.com/WindInputAndroid-0.5.4-beta.1.apk",
+  "sha256": "8c744f34806d1b08cdc9a0e6c8b39fee7f8bef91a399484980567180ebbd1206",
+  "size": 52298005,
   "minSdk": 26,
   "abi": "arm64-v8a",
-  "releaseNotesUrl": "https://github.com/huanfeng/WindInputAndroid/releases/tag/v0.5.3",
-  "publishedAt": "2026-11-18T08:36:50Z"
+  "releaseNotesUrl": "https://github.com/huanfeng/WindInputAndroid/releases/tag/v0.5.4-beta.1",
+  "publishedAt": "2026-12-04T10:00:12Z"
 }
