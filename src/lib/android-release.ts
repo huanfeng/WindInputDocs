@@ -29,5 +29,11 @@ export function androidRelease(): AndroidRelease | null {
     fs.readFileSync(file, "utf8"),
   ) as Partial<AndroidRelease>;
   if (!data.version || !data.apkUrl) return null;
+  // 清单顶层是最新正式版，beta 子对象是更新的预发布。下载页给新用户最新的一个，
+  // 有 beta 就取 beta（此时仍标预览版）。
+  const beta = (data as { beta?: Partial<AndroidRelease> }).beta;
+  if (beta?.version && beta.apkUrl) {
+    return { ...(data as AndroidRelease), ...beta, channel: "preview" };
+  }
   return data as AndroidRelease;
 }
