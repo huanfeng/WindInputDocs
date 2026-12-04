@@ -74,7 +74,7 @@
       ]
     },
     {
-      "source": "/api/search",
+      "source": "/api/search-index",
       "headers": [
         {
           "key": "Cache-Control",
@@ -83,15 +83,6 @@
         {
           "key": "Content-Type",
           "value": "application/json; charset=utf-8"
-        }
-      ]
-    },
-    {
-      "source": "/api/search/*",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=3600, must-revalidate"
         }
       ]
     },

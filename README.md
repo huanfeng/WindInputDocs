@@ -25,8 +25,8 @@ pnpm lint         # biome 检查
 | `data/releases.json` | 版本号与更新记录数据（**自动同步，勿手工修改**） |
 | `src/lib/releases.ts` | 上述数据的类型定义与派生量（`currentVersion`、下载直链） |
 | `src/lib/translations.ts` | fumadocs-ui 界面文案汉化表 |
-| `src/components/search.tsx` | 静态搜索客户端（Orama + mandarin tokenizer） |
-| `src/app/api/search/route.ts` | 构建期导出搜索索引（与客户端同款中文分词，两处必须一致） |
+| `src/components/search.tsx` | 静态搜索客户端（子串匹配，词以空白分隔、全部命中才算） |
+| `src/app/api/search-index/route.ts` | 构建期导出搜索索引（每页按小节拆成纯文本，约 1MB；摘除未发布内容） |
 
 ## 内容章节
 

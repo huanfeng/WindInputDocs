@@ -24,17 +24,11 @@
 /og/*
   Cache-Control: public, max-age=604800
 
-# 搜索索引由构建期生成（api/search/route.ts），随每次部署更新。
-#
-# 产物是 out/api/search —— **单个无扩展名文件，不是目录**。所以必须写精确路径：
-# 原先只写 `/api/search/*` 时这条规则从未命中过（通配符匹配的是目录下的东西）。
-# 两条都留着：万一日后 fumadocs 改成生成目录结构，不必再回来补。
-/api/search
+# 搜索索引由构建期生成（api/search-index/route.ts），随每次部署更新。
+# 产物是 out/api/search-index —— 单个无扩展名文件，不是目录，所以写精确路径。
+/api/search-index
   Cache-Control: public, max-age=3600, must-revalidate
   Content-Type: application/json; charset=utf-8
-
-/api/search/*
-  Cache-Control: public, max-age=3600, must-revalidate
 
 /*
   X-Content-Type-Options: nosniff
