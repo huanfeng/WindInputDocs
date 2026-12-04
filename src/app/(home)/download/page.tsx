@@ -245,12 +245,6 @@ export default function DownloadPage() {
           </a>
         </div>
         <div className="mt-4 flex flex-wrap justify-center gap-3">
-          <Link
-            href="/docs/start/installation"
-            className="rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
-          >
-            安装指引
-          </Link>
           {android && androidPublic && (
             <a
               href="#android"
@@ -259,6 +253,12 @@ export default function DownloadPage() {
               安卓预览版 ↓
             </a>
           )}
+          <Link
+            href="/docs/start/installation"
+            className="rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+          >
+            安装指引
+          </Link>
           {linux && (
             <Link
               href="/docs/reference/linux"
