@@ -265,7 +265,7 @@ backslash = "special:quick_symbols"       # 引导键：\ 进入快符
 <Callout type="warn" title="别用字母键进特殊模式">
 字母键要写进**方案级** `[key_actions]`（字母能不能借用取决于码表），且只有在该码表里是死码时才进得去——是活码就让位给正常输入。
 
-`z` 尤其不行：出厂自带 37 条 `zz` 开头的标点短语，它在任何方案里都是活码；而 `special:` 是**唯一没有夺取回路**的动词，让位一次就等于永久进不去。详见[字母键的让位规则](/docs/guides/config/keys#key-actions)。
+`z` 尤其不行：内置 37 条 `zz` 开头的标点短语，它在任何方案里都是活码；而 `special:` 是**唯一没有夺取回路**的动词，让位一次就等于永久进不去。详见[字母键的让位规则](/docs/guides/config/keys#key-actions)。
 
 特殊模式请用 `\`、`` ` `` 这类在码表里不产出编码的符号键。
 </Callout>
@@ -331,16 +331,16 @@ backslash = "special:quick_symbols"
 </Callout>
 
 <Callout type="warn" title="特殊方案的内置默认与普通码表不同">
-声明了 `[overlay]` 的方案，没写的项取**程序代码里的默认值**，不取 `data/config.toml` 里 `[schema.codetable]` 那份出厂值。它们是几十条的小符号表，而那份出厂值是按五笔那种数万条全码表调的。
+声明了 `[overlay]` 的方案，没写的项取**程序代码里的默认值**，不取 `data/config.toml` 里 `[schema.codetable]` 那份默认值。它们是几十条的小符号表，而那份默认值是按五笔那种数万条全码表调的。
 
 判据是 `[overlay]` 段，**与写没写 `hidden` 无关**：`hidden` 只决定列不列进方案切换列表。隐藏但没有 `[overlay]` 的码表方案（比如只作快捷输入成员用的小表）取的是普通码表方案的默认值。
 
-所以设置工具里对五笔开启的「精准匹配」不会流到特殊模式，特殊模式也**不会**拿到全局的 `punct_commit`、`z_key_repeat` 等出厂值。要什么就在该方案上显式写：方案文件 `<方案id>.schema.toml` 的 `[engine.codetable]` 段，或用户覆盖层 `schema_overrides/<方案id>.toml` 的同名 `[engine.codetable]` 段。
+所以设置工具里对五笔开启的「精准匹配」不会流到特殊模式，特殊模式也**不会**拿到全局的 `punct_commit`、`z_key_repeat` 等默认值。要什么就在该方案上显式写：方案文件 `<方案id>.schema.toml` 的 `[engine.codetable]` 段，或用户覆盖层 `schema_overrides/<方案id>.toml` 的同名 `[engine.codetable]` 段。
 </Callout>
 
-特殊方案没写时用的基线，与全局出厂值只有一处不同：
+特殊方案没写时用的基线，与全局默认值只有一处不同：
 
-| 字段 | 特殊方案基线 | 全局出厂值 |
+| 字段 | 特殊方案基线 | 全局默认值 |
 | --- | --- | --- |
 | `top_code_commit` | `true` | `true` |
 | `punct_commit` | `true` | `true` |
@@ -351,7 +351,7 @@ backslash = "special:quick_symbols"
 
 `z_key_repeat`（z 键重复上一次上屏）对小符号表没有意义——`z` 在那里多半是个正经编码，故基线关掉它。
 
-其余项与出厂值一致：**「不继承全局」的意义是你改了全局之后特殊方案不跟着变，而不是让它的出厂表现与普通方案不同**。需要与基线不同的就显式写：
+其余项与默认值一致：**「不继承全局」的意义是你改了全局之后特殊方案不跟着变，而不是让它的内置表现与普通方案不同**。需要与基线不同的就显式写：
 
 ```toml
 [engine.codetable]
@@ -435,7 +435,7 @@ strategy = "position"    # 建议：每用一次前移一半，久不用回落
 该段**逐字段稀疏**：写出来的项生效，没写的取默认。取值语义与[码表调频](/docs/guides/config/schema#码表调频schemacodetablefrequency)完全一致。
 
 <Callout type="info" title="这是所有码表方案都有的能力">
-`[engine.codetable.frequency]` 不是特殊方案专属——每个码表方案都有自己的一套调频设置。没写的项，普通方案取 `data/config.toml` 里的出厂值，特殊方案取程序代码里的默认值。
+`[engine.codetable.frequency]` 不是特殊方案专属——每个码表方案都有自己的一套调频设置。没写的项，普通方案取 `data/config.toml` 里的默认值，特殊方案取程序代码里的默认值。
 </Callout>
 
 想调整的是**初始顺序**而非使用频率，用该方案自己的 [`base_sort` / `base_order` / `default_weight`](/docs/guides/schemas#排序配置四件套)。

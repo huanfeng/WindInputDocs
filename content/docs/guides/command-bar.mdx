@@ -555,7 +555,7 @@ cojoin = $CC("[多行并一行]", type(regex(clip(), "\\r?\\n", "、")))
 | `calc("")` | 空串（不报错） |
 | `calc("1/0")` | 报错，候选消失 |
 
-最后两行是配剪贴板算式用的：`calc(clip())` 在没复制东西时静默给空串，所以出厂那条 `coca = $CC("={calc(clip())}", type(calc(clip())))` 只会显示一个 `=`，而不是整条消失。
+最后两行是配剪贴板算式用的：`calc(clip())` 在没复制东西时静默给空串，所以内置那条 `coca = $CC("={calc(clip())}", type(calc(clip())))` 只会显示一个 `=`，而不是整条消失。
 
 #### 进制：`num(s, base)` [#num-fn]
 
@@ -787,7 +787,7 @@ PDF、聊天记录里看到的），这条路走不通——你根本不知道�
 
 `dict.rev` 反过来走：**先复制，再查**。
 
-出厂已带 `cofc`，直接可用：
+默认已带 `cofc`，直接可用：
 
 ```
 cofc = $CC(default(dict.rev(clip()), "剪贴板反查（需先复制文字）"), type(dict.rev(clip())))

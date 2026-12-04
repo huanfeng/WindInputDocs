@@ -62,7 +62,7 @@ switch_engine = "ctrl+shift+e"    # 循环切换输入方案
 toggle_full_width = "shift+space" # 全角/半角切换
 toggle_punct = "ctrl+."           # 中文/英文标点切换
 toggle_s2t = "ctrl+shift+j"       # 简体/繁体输出切换
-toggle_t2s = "none"               # 繁入简出开关，出厂不绑
+toggle_t2s = "none"               # 繁入简出开关，默认不绑
 ```
 
 | 键 | 类型 | 默认 | 说明 |
@@ -116,7 +116,7 @@ rshift = "toggle_schema:english"          # 轻敲右 Shift 切英文方案，�
 | --- | --- |
 | `temp_pinyin` / `temp_english` | 进临时拼音 / 临时英文 |
 | `aux_code` <Since v="0.118" /> | 进[辅助码](/docs/settings/schema/pinyin)筛选：对已出的拼音候选按字形二次过滤。需已开启辅助码且当前有候选。与翻页共用一个键的写法（`aux_code:page_next`）只有 `session_actions` 有 |
-| `reverse` <Since v="0.125" /> | 进[反查模式](/docs/guides/reverse-mode)：用本方案编码查字，通配键在任何位置都生效。没有总开关，绑了即可用，出厂不绑 |
+| `reverse` <Since v="0.125" /> | 进[反查模式](/docs/guides/reverse-mode)：用本方案编码查字，通配键在任何位置都生效。没有总开关，绑了即可用，默认不绑 |
 | `mix:<实例id>` | 进指定融合模式（`mix:quick_mix` = 内置[快捷输入](/docs/settings/input/quick-input)） |
 | `special:<方案id>` | 进指定[引导键特殊模式](/docs/guides/special-modes)——方案须已声明 `[overlay]` 段 |
 | `toggle_schema:<方案id>` | 切到指定方案，**再按一次回到来源**（往返，不要求目标方案配对称的绑定） |
@@ -124,7 +124,7 @@ rshift = "toggle_schema:english"          # 轻敲右 Shift 切英文方案，�
 | `toggle_mode`、`switch_engine`、`toggle_punct`、`toggle_s2t`、`toggle_t2s` <Since v="0.121" />、`toggle_full_width`、`toggle_toolbar`、`open_settings`、`open_dictionary`、`take_screenshot` | 与同名快捷键完全一样的状态切换 |
 | `single_char` <Since v="0.121" /> | 开关[单字输入](/docs/guides/config/schema#single-char)（候选只出单字）。裸写 = 切换；也可写 `single_char:on` / `:off` / `:toggle` 直达，`:follow` 取消临时切换、回到配置里的值。切的是**临时态**，不写配置——重启或切方案后失效 |
 | `comment_state` <Since v="0.129" /> | 切换[候选注释](/docs/settings/appearance/candidate-comment#assign)的持久状态（默认 ⇄ 详细），写回 `ui.comment.state`。也可写 `comment_state:default` / `comment_state:detail` 直达 |
-| `softkeyboard` <Since v="0.120" /> | 开 / 关[软键盘](/docs/guides/soft-keyboard)面板。开关键的出厂绑定不在本表，而在 `[keys] softkeyboard`（见上方[功能快捷键](#功能快捷键)） |
+| `softkeyboard` <Since v="0.120" /> | 开 / 关[软键盘](/docs/guides/soft-keyboard)面板。开关键的默认绑定不在本表，而在 `[keys] softkeyboard`（见上方[功能快捷键](#功能快捷键)） |
 | `softkeyboard:<面id>` <Since v="0.120" /> | 开软键盘并直接切到那一面（面 id 见 `system.softkeyboard.toml`，如 `punct` / `num` / `math` / `greek`）。已开着时按它只切面、不关闭，所以给几个面各配一个键不会互相打架 |
 | `command:<表达式>` <Since v="0.123" /> | 命令直通：执行一段[命令直通车](/docs/guides/command-bar)表达式，如 `command:proc.run("charmap.exe")`。详见下方[命令直通](#command-action) |
 | `none` | 显式什么都不做。**这是关掉低层预置绑定的唯一手段**：本表逐键深合并，在设置页删掉一行压不住随程序分发的 `data\config.toml`（或定制版 `data_custom\config.toml`）里写的同一个键——只有显式写 `none` 才是「本层表态：这个键别干活」。方案级覆盖里关掉某个全局绑定同理 |
@@ -140,12 +140,12 @@ rshift = "toggle_schema:english"          # 轻敲右 Shift 切英文方案，�
 | 组合键（`ctrl+shift+u`） | 热键 | 不与输入争键，可全局拦截 |
 | 纯修饰键（`rshift`、`lctrl`） | 松开时的**轻敲**判定 | 按下时不能吃——宿主还要看到这个修饰键 |
 | 单个有字符的键（`backslash`、`;`） | 引导键链 | 排在中英文分水岭之后，英文模式下照常出字符 |
-| 裸功能键 `f1`–`f12` <Since v="0.129" /> | 热键 | 不产出字符，空闲时只有进热键表输入法才收得到。**中文模式下该键归输入法、不再到达应用**（英文模式不受影响；绑的是 `toggle_mode` / `toggle_schema:` 这类切换中英文的动词时除外，它们在英文模式也生效，否则切走就回不来），所以出厂不绑 |
+| 裸功能键 `f1`–`f12` <Since v="0.129" /> | 热键 | 不产出字符，空闲时只有进热键表输入法才收得到。**中文模式下该键归输入法、不再到达应用**（英文模式不受影响；绑的是 `toggle_mode` / `toggle_schema:` 这类切换中英文的动词时除外，它们在英文模式也生效，否则切走就回不来），所以默认不绑 |
 
 <Callout type="warn" title="同一个键在两处配，只有一处生效">
 [功能快捷键](#功能快捷键)那些字段（`switch_engine`、`toggle_s2t` 等）与本表编译进**同一张**热键表，且排在本表前面——同一个组合键两处都配时，**本表这条会静默失效**。
 
-设置页的按键总览会把重复的键标橙；手写配置时请先翻一遍功能快捷键那几项占用了什么。出厂就有几个占用（例如 `toggle_s2t` 占着 `Ctrl+Shift+J`）。
+设置页的按键总览会把重复的键标橙；手写配置时请先翻一遍功能快捷键那几项占用了什么。默认就有几个占用（例如 `toggle_s2t` 占着 `Ctrl+Shift+J`）。
 </Callout>
 
 <Callout type="warn" title="切方案 / 切中英文只能绑修饰键">
@@ -190,7 +190,7 @@ backslash = "none"      # 本方案关掉全局配的 \ 引导键
 <Callout type="info" title="字母键与编码冲突时：你的绑定优先">
 绑了功能的字母键，若在当前码表里**是活码**（这个字母开头有真实编码或短语），按下时默认会**让位给正常输入**。但**你在方案 `[key_actions]` 里主动绑的键，优先于这条让位**：既然配了，就视为你已经把冲突的短语另作安排。
 
-`z` 要特别留意——出厂词库自带 37 条 `zz` 开头的标点短语（`zzbd`、`zzsz` 等）。`temp_pinyin`、`temp_english`、`mix:<id>`、`special:<方案id>`、`rare_char`、`reverse` 这几类动词，`z` 先让位给正常输入，继续打出该码表里查不到的编码时（如 `znihao`），输入法把 `z` 夺回来转交模式，而 `zzbd` 这类真实短语照常工作。
+`z` 要特别留意——内置词库自带 37 条 `zz` 开头的标点短语（`zzbd`、`zzsz` 等）。`temp_pinyin`、`temp_english`、`mix:<id>`、`special:<方案id>`、`rare_char`、`reverse` 这几类动词，`z` 先让位给正常输入，继续打出该码表里查不到的编码时（如 `znihao`），输入法把 `z` 夺回来转交模式，而 `zzbd` 这类真实短语照常工作。
 
 `special:<方案id>` 绑在 `z` 上时：
 
@@ -233,7 +233,7 @@ tab = 'command:ime.toggle("s2t")'  # 切换简繁
 
 ```toml
 [keys]
-session_actions = {}   # 出厂为空；例：{ tab = "page_next", "shift+tab" = "page_prev" }
+session_actions = {}   # 默认为空；例：{ tab = "page_next", "shift+tab" = "page_prev" }
 ```
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
@@ -255,7 +255,7 @@ session_actions = {}   # 出厂为空；例：{ tab = "page_next", "shift+tab" =
 `"shift+backspace" = "command:ime.undo_commit()"` 写进 `key_actions`，空闲和组字中途都能撤销刚上屏的那一段。F1 等功能键绑命令则写在本表：`f1 = "command:…"`。
 </Callout>
 
-本表与下面的 `page_keys` / `highlight_keys` / `select_key_groups` / `select_char_keys` 各自独立保存，**运行时**才合并（本表写了的键优先）——改一处不会动到另一处。出厂默认留在那四项里，这样把它们清成 `[]` 就真的能关掉对应功能。撞键时按消费顺序裁决：以词定字 > 翻页 / 高亮 > 二三候选。
+本表与下面的 `page_keys` / `highlight_keys` / `select_key_groups` / `select_char_keys` 各自独立保存，**运行时**才合并（本表写了的键优先）——改一处不会动到另一处。默认留在那四项里，这样把它们清成 `[]` 就真的能关掉对应功能。撞键时按消费顺序裁决：以词定字 > 翻页 / 高亮 > 二三候选。
 
 <Callout type="warn" title="把 z 配成功能键的代价">
 字母里**只有 `z`** 能写进本表——其余字母在任何码表里几乎都是活码前缀，配了等于把那个字母在该方案里废掉。
@@ -326,7 +326,7 @@ session_actions = { lctrl = "commit_code" }
 toggle_toolbar = 'ctrl+shift+\'       # 显示/隐藏工具栏
 softkeyboard = "ctrl+shift+k"         # 显示/隐藏软键盘
 open_settings = "ctrl+shift+]"        # 打开设置工具
-open_dictionary = "none"              # 打开词库管理页；出厂不绑
+open_dictionary = "none"              # 打开词库管理页；默认不绑
 add_word = "ctrl+equal"               # 就地加词（从当前组合造词）
 open_add_word_dialog = "ctrl+shift+equal" # 打开加词小窗
 activate_ime = "ctrl+shift+["         # 切换到本输入法（系统级）
@@ -338,7 +338,7 @@ take_screenshot = "ctrl+shift+f11"    # 截取输入法自身窗口（取证用�
 | `toggle_toolbar` | 热键字符串 | `ctrl+shift+\` | 显示/隐藏常驻工具栏 |
 | `softkeyboard` <Since v="0.120" /> | 热键字符串 | `ctrl+shift+k` | 显示/隐藏[软键盘](/docs/guides/soft-keyboard)面板。**清空即禁用**（面板仍可从工具栏与主菜单打开）。想给某一个面配直通车用 `key_actions` 的 `softkeyboard:<面id>` |
 | `open_settings` | 热键字符串 | `ctrl+shift+]` | 打开设置工具窗口 |
-| `open_dictionary` | 热键字符串 | `none`（出厂不绑） | 直接打开设置窗口的[词库管理](/docs/settings/dict)页，落在当前正在用的方案域（设置端 `--page dict --schema=<方案id>`）。任意默认组合都在抢用户键位，故出厂空绑，常规入口走主菜单「词库管理…」 |
+| `open_dictionary` | 热键字符串 | `none`（默认不绑） | 直接打开设置窗口的[词库管理](/docs/settings/dict)页，落在当前正在用的方案域（设置端 `--page dict --schema=<方案id>`）。任意默认组合都在抢用户键位，故默认空绑，常规入口走主菜单「词库管理…」 |
 | `add_word` | 热键字符串 | `ctrl+equal` | 就地加词，仅中文模式生效。该键额外走系统级全局拦截，规避 QQNT / Tabby 等宿主的加速键双处理 |
 | `open_add_word_dialog` | 热键字符串 | `ctrl+shift+equal` | 打开独立加词小窗，仅中文模式生效，同样走全局拦截 |
 | `activate_ime` | 热键字符串 | `ctrl+shift+[` | 切换到本输入法。经 Windows `DirectSwitchHotkeys` 注册表交由系统 `ctfmon` 原生处理（per-app 切换），**不经引擎按键分发** |
@@ -521,17 +521,17 @@ page_key = "ignore"         # 翻页键翻不动时（首页上翻 / 末页下�
 
 ### 翻页键翻不动时 <Since v="0.127" /> [#page-key-overflow]
 
-`-` `=` 这类键出厂是翻页键，翻不动时（首页按上翻、末页按下翻）默认什么都不做。`page_key = "commit_and_input"` 让这一下改为**上屏当前高亮候选，再输出这个键的符号**——与打完字直接按标点同一条路，中文标点、全角、自动配对、智能符号照常生效（`,` `.` 作翻页键时出的是「，」「。」）。
+`-` `=` 这类键默认是翻页键，翻不动时（首页按上翻、末页按下翻）默认什么都不做。`page_key = "commit_and_input"` 让这一下改为**上屏当前高亮候选，再输出这个键的符号**——与打完字直接按标点同一条路，中文标点、全角、自动配对、智能符号照常生效（`,` `.` 作翻页键时出的是「，」「。」）。
 
 以下条件**全部满足**才生效，任一条不满足仍按翻页键处理：
 
 - **普通输入**：临时拼音、快捷输入等模式里的翻页键不受影响。
 - **键能出字**：`-` `=` `,` `.` `[` `]`。`PageUp` / `PageDown` / `Tab` 这类键不受影响。
 - **本批候选还没翻过页**：翻到第 2 页再翻回首页，此刻按 `-` 仍是翻页键（吞键），免得翻页途中手一快打出符号。打下一个字母、候选重新生成后重新算起。
-- **末页下翻没有触发检索范围放宽**：检索范围是「智能」档且开着 [`input.scope_relax.page_end_key`](/docs/guides/config/input)（出厂开）时，末页按 `=` 若放出了被滤掉的字，这一下算翻页；没东西可放才轮到本项。
+- **末页下翻没有触发检索范围放宽**：检索范围是「智能」档且开着 [`input.scope_relax.page_end_key`](/docs/guides/config/input)（默认开）时，末页按 `=` 若放出了被滤掉的字，这一下算翻页；没东西可放才轮到本项。
 
 <Callout type="warn" title="和「编码中可直接输入的符号」的关系">
-[`input.buffer_symbol_chars`](/docs/guides/config/input) 里的符号在组码中**先进编码**，优先于本项。它出厂就是 `"-"`，所以只开本项时，首页按 `-` 仍是接着打码（为了打 `sun-panel` 这类英文）；要让首页的 `-` 也顶屏出字，得把它清空。`=` 不受影响。
+[`input.buffer_symbol_chars`](/docs/guides/config/input) 里的符号在组码中**先进编码**，优先于本项。它默认就是 `"-"`，所以只开本项时，首页按 `-` 仍是接着打码（为了打 `sun-panel` 这类英文）；要让首页的 `-` 也顶屏出字，得把它清空。`=` 不受影响。
 </Callout>
 
 #### 按键单独设置 <Since v="0.131" /> [#page-key-overflow-per-key]

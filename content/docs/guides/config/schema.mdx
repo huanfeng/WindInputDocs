@@ -69,7 +69,7 @@ single_code_input = false     # 精确匹配模式（关闭前缀匹配）
 single_code_complete = true   # 精确匹配空码补全（无候选时从更长编码取首选）
 z_key_repeat = true           # z 键重复输入
 z_key_action = ""             # z 键附加功能：空 = 不启用（方案级参数，见下方 Callout）
-short_code_yield_level = 0    # 出简让全：0 关 / 2 一二级简码 / 3 全部简码（出厂关）
+short_code_yield_level = 0    # 出简让全：0 关 / 2 一二级简码 / 3 全部简码（默认关）
 single_char = false           # 单字输入：候选只出单字，不出词（方案可覆盖）
 input_chars = ""              # 码元字符集：哪些字符可进输入缓冲；空 = a-z
 leading_chars = ""            # 可作第一码的字符（码元字符集的子集）；空 = 与 input_chars 相同
@@ -90,7 +90,7 @@ wildcard_single_only = false  # 通配仅出单字（行内通配与反查模式
 | `single_code_complete` | 布尔 | — | `true` | 精确匹配空码补全：无候选时从更长编码取首选 |
 | `z_key_repeat` | 布尔 | — | `false`（预置为 `true`） | z 键重复输入 |
 | `z_key_action` | 字符串 | `""` / `none` / `temp_pinyin` / `temp_english` / `rare_char` / `reverse` / `mix:<实例id>` / `special:<方案id>` / `command:<表达式>` | `""` <Since v="0.114" /> | z 键的附加功能：进临时拼音 / 临时英文 / [生僻字模式](/docs/guides/rare-char-mode) / [反查模式](/docs/guides/reverse-mode) <Since v="0.125" /> / 融合模式 / 特殊模式，或执行一段命令；`toggle_schema:` / `switch_schema:` 只能绑修饰键，写在这里不生效；`reverse` 经 z 键进入时 z 是引导键、不是首位通配符；`""` 与 `none` = 不启用，z 作正常码元。与 `z_key_repeat` 正交：重复输入先手，继续打字母才轮到本项。动词语义同 [`key_actions`](/docs/guides/config/keys#key-actions)，字母键让位规则也一致（z 是活码时先当编码） |
-| `short_code_yield_level` | 整数 | `0` / `2` / `3` | `0` <Since v="0.117" /> | [出简让全](/docs/settings/schema/codetable#short-code-yield)：有简码的字在更长编码上把首选让给词组。值 = 对哪几级简码生效。**出厂关**——「短码首选就是简码」只对五笔这类前缀式简码成立，对别的码表是破坏，故不预设；内置方案（含 `wubi86`）也不在自己的 `[engine.codetable]` 里声明它。第三方方案作者可以声明，那属于方案定义的一部分。0.118 的全局出厂值曾是 `3` |
+| `short_code_yield_level` | 整数 | `0` / `2` / `3` | `0` <Since v="0.117" /> | [出简让全](/docs/settings/schema/codetable#short-code-yield)：有简码的字在更长编码上把首选让给词组。值 = 对哪几级简码生效。**默认关**——「短码首选就是简码」只对五笔这类前缀式简码成立，对别的码表是破坏，故不预设；内置方案（含 `wubi86`）也不在自己的 `[engine.codetable]` 里声明它。第三方方案作者可以声明，那属于方案定义的一部分。0.118 的全局默认值曾是 `3` |
 | `single_char` <Since v="0.121" /> | 布尔 | — | `false` | [单字输入](#single-char)：候选只出单字，不出词。**只管码表方案**，拼音另有一份 `schema.pinyin.single_char`，取值互不共享。单个码表方案可在自己的 `[engine.codetable]` 里写同名键覆盖（不写 = 跟随此处） |
 | `input_chars` | 字符串 | 范围+字面 | `""` | 码元字符集：哪些字符可进输入缓冲。空 = 内置默认 `a-z` |
 | `leading_chars` | 字符串 | 范围+字面 | `""` | 可作**第一码**的字符，须是 `input_chars` 的子集。空 = 与 `input_chars` 相同 |
@@ -266,7 +266,7 @@ code_scope = "candidate" # 调频记账方式：candidate（按整词）/ input�
 
 | 取值 | 行为 |
 | --- | --- |
-| `always`（出厂） | 所打原文恒作首候选，钉在所有词库词之前 |
+| `always`（默认） | 所打原文恒作首候选，钉在所有词库词之前 |
 | `in_dict` | **仅当所打原文本身就是词库里的词**时才作首候选，否则一条都不产，列表是纯词库候选 |
 | `off` | 不产原文候选，总是走词库补全；想上屏所打原文按回车 |
 
@@ -302,7 +302,7 @@ code_scope = "candidate" # 调频记账方式：candidate（按整词）/ input�
 
 ### 首选保护按码长分级 <Since v="0.113" /> [#protect-by-code-len]
 
-四个 `protect_top_n*` 只对**纯码表方案**（及混输的码表侧）生效，按**本次输入的码长**决定用哪一档。出厂即为「一简二简保护、三简与全码放开」。
+四个 `protect_top_n*` 只对**纯码表方案**（及混输的码表侧）生效，按**本次输入的码长**决定用哪一档。默认即为「一简二简保护、三简与全码放开」。
 
 保护名额只在**精确匹配**的候选里取，不足则少保护。分档的来龙去脉、老配置的迁移注意事项见[词频与候选排序 · 首选保护](/docs/guides/frequency#top-protect)。
 
@@ -341,7 +341,7 @@ enabled = false          # 自动造词总开关
 
 ## 拼音引擎（schema.pinyin）
 
-拼音方案的设置项，全拼、双拼各一份（写在 `[engine.pinyin]` 段），见[方案设置](#scheme-settings)。混输里的拼音取它的拼音成员方案的设置，临时拼音取主拼音方案的。出厂全拼拿反引号当音节分隔符，双拼拿它进辅助码。
+拼音方案的设置项，全拼、双拼各一份（写在 `[engine.pinyin]` 段），见[方案设置](#scheme-settings)。混输里的拼音取它的拼音成员方案的设置，临时拼音取主拼音方案的。内置全拼拿反引号当音节分隔符，双拼拿它进辅助码。
 
 ```toml
 [schema.pinyin]
@@ -358,7 +358,7 @@ separator = "auto"          # 分隔策略：auto / quote / backtick / none
 | `sentence_uses_user_words` <Since v="0.123" /> | 布尔 | — | `true` | 整句（智能组词）也认用户造的词，全拼段和简拼段都认。临时词库里自动造词记下的「分步上屏拼接」也会进整句，某次分错的错词因此可能被整句用到 |
 | `sentence_count` <Since v="0.123" /> | 整数 | `1`–`8` | `1` | 候选里露几条整句。`1` = 只出最优一条；调大后次优整句也出现，整句块连续排在候选最前 |
 | `sentence_max_count` <Since v="0.123" /> | 整数 | `1`–`8` | `1` | 解码时算几条整句，供整句切换键轮换；小于 `sentence_count` 时按后者算 |
-| `sentence_cycle_key` <Since v="0.123" /> | 字符串 | `""` / `tab` / `backtick`，可带 `shift+` | `""` | 整句切换键：打拼音时按它在算出的几条整句间轮换。留空 = 关闭（出厂），键即开关。只在算出 ≥ 2 条整句时才夺取这个键；它若是当前的音节分隔符或被方案按键绑定，则让位 |
+| `sentence_cycle_key` <Since v="0.123" /> | 字符串 | `""` / `tab` / `backtick`，可带 `shift+` | `""` | 整句切换键：打拼音时按它在算出的几条整句间轮换。留空 = 关闭（默认），键即开关。只在算出 ≥ 2 条整句时才夺取这个键；它若是当前的音节分隔符或被方案按键绑定，则让位 |
 
 <Callout type="warn" title="已退役的编码来源键">
 0.129 起以下三个键不再读取、**不迁移**，改过的要在[候选注释分配](/docs/settings/appearance/candidate-comment#assign)里重设（下表是对应关系）；显示哪种编码现在只看分配到的模板：
@@ -381,7 +381,7 @@ separator = "auto"          # 分隔策略：auto / quote / backtick / none
 enable = false
 min_length = 3
 complete_min_length = 0  # 中文侧有候选时，达到几个字母起也补英文前缀词（0 = 不补）
-exact_position = 1       # 完整单词英文最靠前排第几位（出厂双拼方案写 2）
+exact_position = 1       # 完整单词英文最靠前排第几位（内置双拼方案写 2）
 complete_position = 2    # 前缀补全英文最靠前排第几位
 max_count = 2            # 中文侧有候选时英文最多几条
 ```
@@ -391,7 +391,7 @@ max_count = 2            # 中文侧有候选时英文最多几条
 | `enable` | 布尔 | — | `false` | 总开关 |
 | `min_length` | 整数 | — | `3` | 有中文候选时的最小触发长度（`0` = 回退 3）。中文候选为空时不受约束 |
 | `complete_min_length` <Since v="0.128" /> | 整数 | — | `0` | 中文侧有候选时，输入达到几个字母起也补英文前缀词（开时建议 `5`）；`0` = 不补，只在中文侧没有候选时补全。另外只在整串任何切法都切不成完整全拼音节时补；双拼方案下不生效。见[英文补全](/docs/settings/schema/pinyin#english-complete) |
-| `exact_position` <Since v="0.128" /> | 整数 | ≥ 1 | `1` <Since v="0.134" /> | 完整单词英文最靠前排第几位。出厂双拼方案写的是 `2`（双拼下 `the`、`good` 这类词几乎都解得出中文，英文不抢首选）；没写这一项的第三方双拼方案取 `1`。仍先让过开头的完整匹配中文，只会更靠后 |
+| `exact_position` <Since v="0.128" /> | 整数 | ≥ 1 | `1` <Since v="0.134" /> | 完整单词英文最靠前排第几位。内置双拼方案写的是 `2`（双拼下 `the`、`good` 这类词几乎都解得出中文，英文不抢首选）；没写这一项的第三方双拼方案取 `1`。仍先让过开头的完整匹配中文，只会更靠后 |
 | `complete_position` <Since v="0.128" /> | 整数 | ≥ 1 | `2` | 前缀补全英文最靠前排第几位（`0` = 默认 2），恒在完整单词之后 |
 | `max_count` <Since v="0.128" /> | 整数 | ≥ 1 | `2` | 中文侧有候选时英文最多几条（完整单词优先，再补前缀补全；`0` = 默认 2）；中文侧没有候选时给一页补全，不受此限 |
 
@@ -428,7 +428,7 @@ max_phrase_len = 0
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
-| `enabled` | 布尔 | — | `false` | 总开关。开启会改变触发键的既有语义并把码表读进内存，故出厂关闭 |
+| `enabled` | 布尔 | — | `false` | 总开关。开启会改变触发键的既有语义并把码表读进内存，故默认关闭 |
 | `max_phrase_len` | 整数 | ≥ 0 | `0` | 词组长度上限：字数**大于**此值的词组不参与筛选（`0` = 不限，单字恒参与）。长词组靠首字前缀容易大量残留，设 4 左右可挡掉 |
 | `direct` <Since v="0.124" /> | 布尔 | — | `false` | [直接辅助码](/docs/settings/schema/pinyin#aux-code-direct)：不按触发键，任一音节后 1～2 位自动当该字辅码（连续辅助码）。**仅双拼**（全拼写了不生效、日志告警一次），且需 `enabled` 也开着。方案可在 `[engine.aux_code]` 里写同名键单独开关 |
 | `continuous` <Since v="0.134" /> | 布尔 | — | `true` | 直接辅助码的[风格](/docs/settings/schema/pinyin#aux-code-continuous)：`true` 连续（辅码可打在任一音节后，适合长句），`false` 串尾（只在整串末尾敲 1～2 位，词组任一字命中，适合单次打词组）。只在 `direct` 生效时起作用；方案可写同名键单独设置 |
@@ -445,7 +445,7 @@ backslash = "aux_code"
 tab = "aux_code"
 ```
 
-两条通向同一个功能。方案文件里写同名段即为**只对该方案生效**（双拼出厂就是
+两条通向同一个功能。方案文件里写同名段即为**只对该方案生效**（双拼默认就是
 `[key_actions] backtick = "aux_code"`）。
 
 `session_actions` 还有一个**共键**写法，让同一个键既能进辅助码又能翻页：
@@ -457,7 +457,7 @@ tab = "aux_code:page_next"
 
 语义是「能进辅助码就进、进不去就翻下一页」：第一次按 Tab 进筛选，之后按继续翻页；已经在辅助码里、辅助码没开、方案没配码表，它都退化成纯翻页键；空闲无候选时仍原样交还给应用。
 
-⚠️ 全拼**不能绑 `` ` ``**：出厂 `separator = "auto"` 且 `'` 作次选键，于是反引号被判为音节分隔符——绑了也走不到辅助码，内核会为此打一条告警（共键写法在这里则退化成纯翻页键，反引号也就不再是分隔符了）。
+⚠️ 全拼**不能绑 `` ` ``**：默认 `separator = "auto"` 且 `'` 作次选键，于是反引号被判为音节分隔符——绑了也走不到辅助码，内核会为此打一条告警（共键写法在这里则退化成纯翻页键，反引号也就不再是分隔符了）。
 
 ### 辅助码来源（files） <Since v="0.123" /> [#aux-code-files]
 
@@ -676,7 +676,7 @@ enabled = true         # 是否给简拼候选
 
 ```toml
 [schema.pinyin.grammar]
-enabled = false                  # 总开关，桌面出厂关
+enabled = false                  # 总开关，桌面默认关
 weight = 0.5                     # 语言模型权重，0 = 关闭
 model = "wanxiang-mini.gram"     # 模型文件名，空 = 不启用
 ```
@@ -754,7 +754,7 @@ pinyin_partial_candidates_overflow = true # 超码长时保留同类候选
 | `min_english_length` | 整数 | — | `3` | 英文最小触发长度；`0` = 回退 3 |
 | `block_commit_on_pinyin_word` | 布尔 | — | `true` | 拼音歧义拦截：整串是强拼音词时否决码表自动 / 顶码上屏（如 wangba→网吧） |
 | `pinyin_word_min_weight` | 整数 | — | `0` | 拼音歧义拦截的词强度权重阈值；`0` = 仅结构判据（≥2 汉字且消费整串） |
-| `enable_pinyin_abbrev` | 布尔 | — | `false` <Since v="0.117" /> | 混输时拼音是否产出简拼候选（声母缩写）。**出厂关**：开着它会让超码长顶码上屏基本不发生，见下。仅影响混输的拼音子引擎，纯拼音方案不受影响；另需 [`schema.pinyin.abbrev.enabled`](#pinyin-abbrev) 为 `true` <Since v="0.125" /> |
+| `enable_pinyin_abbrev` | 布尔 | — | `false` <Since v="0.117" /> | 混输时拼音是否产出简拼候选（声母缩写）。**默认关**：开着它会让超码长顶码上屏基本不发生，见下。仅影响混输的拼音子引擎，纯拼音方案不受影响；另需 [`schema.pinyin.abbrev.enabled`](#pinyin-abbrev) 为 `true` <Since v="0.125" /> |
 | `pinyin_partial_candidates` | 布尔 | — | `false` <Since v="0.117" /> | 码长内（输入未超过主码表码长）是否保留**未消费整串**的拼音候选。关（默认）：`gedw`（五笔精确码「青春」）不再列出 `ge` 的两百多条同音单字——它们每条只解释了 4 键中的 2 键。代价：码长内没有分步上屏（选一条部分候选先上屏、剩余码接着打）。正在输入中的拼音不受影响：`wanl` → 「完了」是前缀补全（消费整串），照常出候选 |
 | `pinyin_partial_candidates_overflow` | 布尔 | — | `true` <Since v="0.117" /> | 超码长（输入已超过主码表码长、切入纯拼音语境）是否保留同类候选。开（默认）：长拼音是拼音的地盘，`nihaom` 选「你好」再续打 `ma` 的分步上屏要留着 |
 
@@ -769,7 +769,7 @@ pinyin_partial_candidates_overflow = true # 超码长时保留同类候选
 <Callout type="warn" title="打开 enable_pinyin_abbrev 会让超码长顶码基本不发生">
 简拼候选会「消费整串」（`cety` → 从而同样），于是超码长归属恒判给拼音，由 `pinyin_only_overflow` 独立拦下顶码——**上面两个否决开关都关掉也没用**。
 
-这正是 `enable_pinyin_abbrev` **出厂为 `false`** 的原因：混输用户以码表为主，默认让顶码可用。
+这正是 `enable_pinyin_abbrev` **默认为 `false`** 的原因：混输用户以码表为主，默认让顶码可用。
 
 不把简拼改成「不算主张整串」是有意取舍：那样长简拼词（如 `zgrmghg`）会被前 4 码的五笔全码顶码截胡。需要简拼打长词的用户显式打开本项，代价是失去超码长顶码上屏。
 </Callout>
@@ -800,7 +800,7 @@ decimal_places = 6       # 计算器结果小数位数
 | --- | --- |
 | 开哪些候选来源、优先级 | `members` —— 有无即开关，顺序即优先级；自己的码表方案要手动加进来，见[加入自己的码表方案](/docs/settings/input/quick-input#custom-member) |
 | 候选窗横排 / 竖排 | `candidate_layout` |
-| 触发键 / 禁用整个功能 | [`keys.key_actions`](/docs/guides/config/keys#key-actions) 里的 `mix:quick_mix` 绑定（出厂 `semicolon = "mix:quick_mix"`）—— 删掉即进不去，故没有单独的总开关 |
+| 触发键 / 禁用整个功能 | [`keys.key_actions`](/docs/guides/config/keys#key-actions) 里的 `mix:quick_mix` 绑定（默认 `semicolon = "mix:quick_mix"`）—— 删掉即进不去，故没有单独的总开关 |
 | 自由字面输入 | `free_input` <Since v="0.114" /> —— `off` / `auto` / `always` |
 | 数字开头时是否用字母选词 | `numeric_letter_select` <Since v="0.128" /> —— 默认 `true` |
 | 自由输入下 `;` `'` 是字面还是选词 | `free_input_takes_select_keys` <Since v="0.114" /> —— 默认 `true`（字面） |
@@ -831,7 +831,7 @@ decimal_places = 6       # 计算器结果小数位数
 | `comment_template_vertical` / `_horizontal` | 字符串 | 不再读取 | 旧写法，不再读取、不迁移，改在 `ui.comment.assign.mode."mix:<id>"` 里配（见[升级说明](/docs/settings/appearance/candidate-comment#upgrade)）。本实例的注释改在[候选注释分配](/docs/settings/appearance/candidate-comment#assign)里配 |
 | `free_input` | 枚举 | `auto` | 自由字面输入：`off` / `auto` / `always` <Since v="0.114" />。见[快捷输入 · 自由字面输入](/docs/settings/input/quick-input#free-input) |
 | `free_input_takes_select_keys` | 布尔 | `true` | 自由输入时把第 2 / 3 候选键（默认 `;` `'`）当作字面字符 <Since v="0.114" />。关掉则它们恢复选词，代价是 `rock'n'roll` 这类内容打不出。数字键 `1`–`9` 始终选词，不受本项影响 |
-| `numeric_letter_select` <Since v="0.128" /> | 布尔 | `true` | 数字或符号开头时用字母 a、b、c 选候选。关掉后字母按字面输入（`;2fa`、`;1.5x`），序号显示为数字，改用 `keys.quick_input_select`（出厂 Ctrl+数字）、空格或方向键选。见[快捷输入 · 选词键](/docs/settings/input/quick-input#select-keys) |
+| `numeric_letter_select` <Since v="0.128" /> | 布尔 | `true` | 数字或符号开头时用字母 a、b、c 选候选。关掉后字母按字面输入（`;2fa`、`;1.5x`），序号显示为数字，改用 `keys.quick_input_select`（默认 Ctrl+数字）、空格或方向键选。见[快捷输入 · 选词键](/docs/settings/input/quick-input#select-keys) |
 
 <Callout type="warn" title="这两项不要写进 data/config.toml">
 它们的默认值定义在程序内部。系统预置文件 `data/config.toml` 一旦写出这两个数组，就会**整体替换**内置默认、把当时的定义冻结成快照——日后版本给内置「快捷」加候选来源或改触发键，都会被这份陈旧快照静默遮蔽。

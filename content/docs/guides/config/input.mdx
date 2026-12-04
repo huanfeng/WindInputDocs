@@ -21,7 +21,7 @@ filter_mode = "smart"               # 候选过滤模式
 rare_phrase = "keep"                # 含生僻字的词组要不要跟着一起过滤
 enter_behavior = "commit"           # 有编码时回车的行为
 space_on_empty_behavior = "commit"  # 有编码但无候选时空格的行为
-punct_on_empty_behavior = "clear"   # 有编码但无候选时标点键的行为（出厂即丢弃废码）
+punct_on_empty_behavior = "clear"   # 有编码但无候选时标点键的行为（默认即丢弃废码）
 buffer_symbol_chars = "-"           # 组码中可直接进编码的符号（打 sun-panel 这类英文）
 numpad_behavior = "direct"          # 小键盘按键语义
 numpad_half_width = false           # 全角态下小键盘仍出半角
@@ -40,9 +40,9 @@ ignore_host_ime_switch = false      # 不跟随软件自己切换中英
 | `rare_phrase` <Since v="0.122" /> | 枚举 | `keep` / `filter` | `"keep"` | 含生僻字的**词组**要不要吃 `filter_mode` 那一刀：`keep` = 整词放行，词库收录的词照样打得出来，过滤只作用在单字上；`filter` = 与单字同判，整串每个字都在通用规范汉字表里才留（0.121 及以前的行为）。**与 `filter_mode` 正交**，不是它的第四个档：那个决定「什么算该滤」，本项决定「词要不要吃这一刀」，两者可任意组合。⚠️ `keep` 下，词里含你在候选右键里手动标成生僻的字也照样放行；**单字**被标成生僻仍照滤，两者不相干 |
 | `enter_behavior` | 枚举 | `commit` / `clear` | `"commit"` | 有编码时按回车：`commit` = 上屏「已转换前缀 + 剩余原码」；`clear` = 清空编码、不上屏 |
 | `space_on_empty_behavior` | 枚举 | `commit` / `clear` | `"commit"` | 有编码但当前无候选时按空格：`commit` = 上屏「已转换前缀 + 剩余拼音原码」；`clear` = 清空编码 |
-| `punct_on_empty_behavior` <Since v="0.118" /> | 枚举 | `commit` / `clear` / `clear_no_input` | `"clear"` | 有编码但当前无候选时按标点/符号键：`commit` = 上屏「已转换前缀 + 剩余原码」再接标点；`clear` = 丢弃编码，只上屏标点；`clear_no_input`（0.119 起）= 丢弃编码，标点本身也不上屏，整个按键当没按过。移动端出厂为 `commit`。**与 `schema.codetable.punct_commit` 不同**——后者关掉是吞键但编码**留着**继续打，`clear_no_input` 是吞键且**丢弃**编码 |
+| `punct_on_empty_behavior` <Since v="0.118" /> | 枚举 | `commit` / `clear` / `clear_no_input` | `"clear"` | 有编码但当前无候选时按标点/符号键：`commit` = 上屏「已转换前缀 + 剩余原码」再接标点；`clear` = 丢弃编码，只上屏标点；`clear_no_input`（0.119 起）= 丢弃编码，标点本身也不上屏，整个按键当没按过。移动端默认为 `commit`。**与 `schema.codetable.punct_commit` 不同**——后者关掉是吞键但编码**留着**继续打，`clear_no_input` 是吞键且**丢弃**编码 |
 | `top_commit_learn` <Since v="0.123" /> | 布尔 | — | `true` | 内部项，设置工具不开放。顶屏上屏——标点 / 非编码字符顶屏、进临时模式时顶屏、次三选键越界的「顶屏并输入」——是否也像空格选词那样造词、推临时词晋升计数。高亮停在分步候选上时只推计数、不造词；临时拼音里吞键后选中高亮的那一支更接近选词，不受此项约束 |
-| `buffer_symbol_chars` <Since v="0.123" /> | 字符串（字面字符集） | 任意字符，逐字符匹配 | `"-"` | **组码中**按这些符号键时，字符直接进入编码而不是上屏或翻页——为的是 `sun-panel`、`e-mail` 这类带连字符的英文。留空 = 关闭。<br />★ **只在该键此刻没有别的功能时才生效**：翻页 / 移高亮 / 取消 / 辅助码 / 单字输入 / 次选 / 以词定字 / 引导键（全局 `keys.key_actions` 与方案级 `[key_actions]`）/ 音节分隔符与英文分词符 / 数字选词，占了任一个就自动让位，那些功能一律照旧。唯一的例外是**有候选、且本次还没翻过页时的「上一页」**——只有那一格按下去确实什么都不会发生，让给字符输入零损失；翻过页之后 `-` 恢复翻页身份，与微软拼音一致。<br />⚠️ **无候选时不接管**：那时 `-` 原本会甩掉废码（见 `punct_on_empty_behavior`）并吃全角与自定义标点映射，都不是「按了没反应」。但编码里**已经**有这类符号时照收（`e-mail-addr` 的第二个连字符）。<br />⚠️ 只在**组码中**生效（编码区非空）。空闲时这些键照旧归标点流水线，否则任何程序里都打不出减号。<br />⚠️ 编码里混进这类符号后，这一串就不再当作本方案的编码：候选清空、不顶码，按回车 / 空格按 `enter_behavior` / `space_on_empty_behavior` 处置——`commit`（两者出厂值）上屏整串原码，`clear` 则丢弃。<br />**不是码元**：不参与码长与顶码判定。要让某符号成为真正的码元走 `schema.codetable.input_chars`，那条路会**无条件夺取**该键（本项相反，是让位优先），且拼音方案不吃那个字段 |
+| `buffer_symbol_chars` <Since v="0.123" /> | 字符串（字面字符集） | 任意字符，逐字符匹配 | `"-"` | **组码中**按这些符号键时，字符直接进入编码而不是上屏或翻页——为的是 `sun-panel`、`e-mail` 这类带连字符的英文。留空 = 关闭。<br />★ **只在该键此刻没有别的功能时才生效**：翻页 / 移高亮 / 取消 / 辅助码 / 单字输入 / 次选 / 以词定字 / 引导键（全局 `keys.key_actions` 与方案级 `[key_actions]`）/ 音节分隔符与英文分词符 / 数字选词，占了任一个就自动让位，那些功能一律照旧。唯一的例外是**有候选、且本次还没翻过页时的「上一页」**——只有那一格按下去确实什么都不会发生，让给字符输入零损失；翻过页之后 `-` 恢复翻页身份，与微软拼音一致。<br />⚠️ **无候选时不接管**：那时 `-` 原本会甩掉废码（见 `punct_on_empty_behavior`）并吃全角与自定义标点映射，都不是「按了没反应」。但编码里**已经**有这类符号时照收（`e-mail-addr` 的第二个连字符）。<br />⚠️ 只在**组码中**生效（编码区非空）。空闲时这些键照旧归标点流水线，否则任何程序里都打不出减号。<br />⚠️ 编码里混进这类符号后，这一串就不再当作本方案的编码：候选清空、不顶码，按回车 / 空格按 `enter_behavior` / `space_on_empty_behavior` 处置——`commit`（两者默认值）上屏整串原码，`clear` 则丢弃。<br />**不是码元**：不参与码长与顶码判定。要让某符号成为真正的码元走 `schema.codetable.input_chars`，那条路会**无条件夺取**该键（本项相反，是让位优先），且拼音方案不吃那个字段 |
 | `numpad_behavior` | 枚举 | `direct` / `follow_main` | `"direct"` | 小键盘按键语义：`direct` = 小键盘数字键直接输出数字（不当选词 / 翻页键）；`follow_main` = 小键盘键重写为主键盘等价键，跟随主键盘语义 |
 | `numpad_half_width` <Since v="0.120" /> | 布尔 | — | `false` | 开启后，小键盘的 `0`–`9` 与 `. + - * /` 在**全角状态下仍输出半角原形**，且整条标点流水线一并跳过（自定义标点映射、中文标点、全半角转换三步都不走）。与 `numpad_behavior` **正交**，见[小键盘恒半角](#numpad-half-width) |
 | `english_case_cycle_key` <Since v="0.121" /> | 字符串（隐性枚举） | `""` / `capslock` / `tab` / `enter` / `space` / `escape` | `""` | 打英文时（英文方案或临时英文）临时夺取哪个键，在「跟随输入 → 全大写 → 全小写」三档之间循环，一次组合结束即复位。留空 = 关闭。**键即开关**，没有另一个启用项。Windows 建议 `capslock`，macOS 上 CapsLock 到不了输入法（系统只传锁定态、不传按键），建议 `tab`。⚠️ 被夺取的键在打英文期间用不出原本的语义（`capslock` 的大写锁定、`tab` 的辅助码 / 配对跳出 / 会话动作），其余时候一律照旧；撞车时启动会告警。详见[临时模式 · 切换候选大小写的键](/docs/settings/input/temp-modes#case-cycle-key) |
@@ -86,7 +86,7 @@ ignore_host_ime_switch = false      # 不跟随软件自己切换中英
 | 富文本 | 段落边界就是 `CR`，`LF` 落进去不构成换行（Word 里渲染成一段类似 Tab 的空白） | Word、WPS 文字、各类 RichEdit 控件 |
 | 纯字节 | 写进去什么就存什么，任何转换都是在改写你的数据 | VS Code、终端、浏览器输入框 |
 
-0.121 及以前一律折成 `CR`，于是在第二类程序里，带换行的短语上屏后行尾被静默改写。0.122 起出厂改为 `keep`（原样透传），富文本程序由**按应用的名单**单独指定：
+0.121 及以前一律折成 `CR`，于是在第二类程序里，带换行的短语上屏后行尾被静默改写。0.122 起默认改为 `keep`（原样透传），富文本程序由**按应用的名单**单独指定：
 
 ```toml
 # compat.toml
@@ -95,9 +95,9 @@ process = "WINWORD.EXE"
 style = "cr"
 ```
 
-出厂名单里 `WINWORD.EXE` 转 CR——同一次实测里记事本与 WPS 文字都能正常分段，所以 WPS 刻意不在名单上；另有 QQ 转 CRLF，完整名单见[上屏换行](/docs/guides/compat#commit-newline)。写法与 `compat.toml` 其余段一致，见[应用兼容配置](/docs/guides/compat#commit-newline)。
+内置名单里 `WINWORD.EXE` 转 CR——同一次实测里记事本与 WPS 文字都能正常分段，所以 WPS 刻意不在名单上；另有 QQ 转 CRLF，完整名单见[上屏换行](/docs/guides/compat#commit-newline)。写法与 `compat.toml` 其余段一致，见[应用兼容配置](/docs/guides/compat#commit-newline)。
 
-<Callout type="info" title="为什么出厂不是继续转 CR">
+<Callout type="info" title="为什么默认不是继续转 CR">
 两个方向的漏配代价不对称：名单里漏一个富文本程序，你立刻看得见换行显示不对，加一行即可；反过来默认转换而漏掉一个按字节存储的程序，行尾被改写却看不出来，可能很久之后才发现。可见的失败优于静默的失败。
 </Callout>
 
@@ -147,7 +147,7 @@ punct = false           # 来源：标点与符号（桌面默认关，移动端
 | `mode` | 枚举 | `one_shot` / `continuous` | `"one_shot"` | `one_shot` = 只出一次，任何非选词动作即退出；`continuous` = 选中后拿它当新上文接着给（「中」→「中国」→ 以「中国」开头的词） |
 | `max_count` | 整数 | — | `9` | 候选条数上限。各来源按下方书写顺序依次取配额，取不满的名额顺延给后一个来源 |
 | `space_commits` | 布尔 | — | `true` | 空格是否上屏当前高亮的联想候选。关掉则空格照常出空格，联想窗同时收起 |
-| `select_keys_commit` <Since v="0.125" /> | 布尔 | — | `true` | 二三候选键（`keys.select_key_groups` / `session_actions` 里 `select_candidate:N` 的可打印键，出厂 `;` `'`）在联想窗里是否选联想候选。`false` = 不选：联想窗收起，该键按联想窗不在时处理（普通标点照常出，另绑了模式引导的照常进模式）。修饰键组与数字键不受影响，详见[二三候选键选联想](/docs/settings/input/association#select-keys) |
+| `select_keys_commit` <Since v="0.125" /> | 布尔 | — | `true` | 二三候选键（`keys.select_key_groups` / `session_actions` 里 `select_candidate:N` 的可打印键，默认 `;` `'`）在联想窗里是否选联想候选。`false` = 不选：联想窗收起，该键按联想窗不在时处理（普通标点照常出，另绑了模式引导的照常进模式）。修饰键组与数字键不受影响，详见[二三候选键选联想](/docs/settings/input/association#select-keys) |
 | `enter_cancels_only` | 布尔 | — | `false` | 联想窗弹出时按**回车**：`false` = 收窗，同时回车照常换行 / 发送；`true` = 只收窗、把回车吃掉，要按第二次才生效 |
 | `backspace_cancels_only` | 布尔 | — | `true` | 联想窗弹出时按**退格**：`true` = 只收窗、不删字；`false` = 收窗并删掉刚上屏的那个字 |
 | `hide_after_ms` | 整数 | — | `5000` | 联想窗显示多少毫秒后自动收起；`0` = 不自动收起 |
@@ -158,7 +158,7 @@ punct = false           # 来源：标点与符号（桌面默认关，移动端
 | `punct` | 布尔 | — | `false` | 来源：标点与符号（静态规则表）。**桌面默认关**，移动端在 `[mobile.association]` 里开 |
 
 <Callout type="info" title="回车与退格的默认值为什么相反">
-两项的取值语义完全对称，出厂默认却一个透传（回车）一个吃键（退格），这是刻意的。
+两项的取值语义完全对称，默认却一个透传（回车）一个吃键（退格），这是刻意的。
 
 回车是**终结性动作**——按它是要发送或换行，而联想窗是输入法自己弹出来的、用户并没有在选词，让它吞掉一次回车等于让一个「建议」挡住了正事。退格的透传则是**删掉刚上屏的字**，不可逆；联想窗弹出时手正停在刚打完的字上，误触若直接删字，代价比多按一次键大得多。
 
@@ -236,7 +236,7 @@ custom_enabled = false    # 自定义标点映射总开关
 | `smart_after_digit` | 布尔 | — | `true` | 数字后的标点智能直出英文 |
 | `smart_list` | 字符串 | — | `".,:"` | 参与「数字后智能英文标点」的标点集合 |
 | `smart_after_latin` <Since v="0.131" /> | 布尔 | — | `false` | 英文单词后的标点智能直出英文（`Node.js`、`a/b`）。「英文后」以输入法自己记下的上一笔为准，自己按过空格后不算；英文词后直接按标点顶屏同样生效。见[英文后智能标点](/docs/settings/input/punctuation#smart-after-latin) |
-| `latin_smart_list` <Since v="0.131" /> | 字符串 | — | `"./_:@"` | 参与「英文后智能英文标点」的标点集合。出厂不含 `,;!?`：中文句子里英文词后常接中文逗号 |
+| `latin_smart_list` <Since v="0.131" /> | 字符串 | — | `"./_:@"` | 参与「英文后智能英文标点」的标点集合。默认不含 `,;!?`：中文句子里英文词后常接中文逗号 |
 | `custom_enabled` | 布尔 | — | `false` | 自定义标点映射总开关；关闭时全部走内置默认转换 |
 | `custom_mappings` | 映射表 | — | `{}`（空表） | 四态标点自定义映射：key = 源字符（引号用 `"1`/`"2`/`'1`/`'2` 区分左右），value = `[中文半角, 英文全角, 中文全角, 英文半角]`。默认空表，在设置页表格编辑 |
 
@@ -327,14 +327,14 @@ candidate_layout = "follow"   # 候选窗布局（见本页「模式级候选布
 | --- | --- | --- | --- | --- |
 | `enabled` | 布尔 | — | `true` | 临时英文总开关 |
 | `show_candidates` | 布尔 | — | `true` | 显示英文候选 |
-| `raw_candidate` | 枚举 <Since v="0.122" /> | `always` / `in_dict` / `off` | `"always"` <Since v="0.119" /> | 把**所打原文**作首候选。出厂 `always` = 保持一直以来的行为；三档语义见 [`schema.english` 那份](/docs/guides/config/schema#english)，两侧**各自独立**。⚠️ 本项为 `off`（或 `in_dict` 未命中）且下面的 `case_variants` 也关、词库又无命中时候选会是空的，此时空格上屏缓冲原文 |
+| `raw_candidate` | 枚举 <Since v="0.122" /> | `always` / `in_dict` / `off` | `"always"` <Since v="0.119" /> | 把**所打原文**作首候选。默认 `always` = 保持一直以来的行为；三档语义见 [`schema.english` 那份](/docs/guides/config/schema#english)，两侧**各自独立**。⚠️ 本项为 `off`（或 `in_dict` 未命中）且下面的 `case_variants` 也关、词库又无命中时候选会是空的，此时空格上屏缓冲原文 |
 | `case_variants` | 布尔 | — | `true` | 是否在候选里补出全小写／首字母大写／全大写三种形态。它们各占一个候选位，只需要词库补全时可关闭 |（[英文方案那侧默认关](/docs/guides/config/schema#english)，两侧各自独立）
 | `case_follow_input` | 布尔 | — | `true` <Since v="0.121" /> | 词库候选跟随你打的大小写，语义同 [`schema.english` 那份](/docs/guides/config/schema#english)。⚠️ 临英由 `Shift + 字母` 进入、缓冲首字母恒大写，开着它临英候选就恒为首字母大写形态；不想要这个观感把它关掉即可 |
 | `commit_space` | 布尔 | — | `false` <Since v="0.122" /> | 临英选词上屏后补一个空格。与 [`schema.english` 那份](/docs/guides/config/schema#english)**各自独立**：长时打英文连着打词、补空格顺手；中文里插一个英文词，插完往往接中文或标点，补上的还得退格删掉。回车上屏、标点顶屏不补。<br />★ 0.131 起也作用于五笔 / 拼音等中文方案里混入的**英文候选**（同是「中文里插一个英文词」）；编码原文、短语不补 |
 | `phrase_seg` <Since v="0.122" /> | 布尔 | — | `false` | 词组分词输入：用 `'` 切开各段，每段只打前缀（`ip'max` → iPhone 15 Pro Max）。语义与 [`schema.english` 那份](/docs/guides/config/schema#phrase-seg)完全一致，开关各一份。⚠️ 开启后 `'` 在临英下不再是第三候选键，用数字键 `3` 代替 |
 | `shift_behavior` | 枚举 | `temp_english` / `direct_commit` | `"temp_english"` | Shift + 字母的行为：`temp_english` = 进入临时英文缓冲；`direct_commit` = 直接上屏该英文 |
 | `shift_when_composing` <Since v="0.125" /> | 枚举 | `buffer` / `commit_enter` | `"buffer"` | 已有编码时按 Shift + 字母的行为（`shift_behavior` 只管没有编码的情形）：`buffer` = 大写字母照常进编码缓冲；`commit_enter` = 上屏高亮候选，再以该字母进入临时英文。英文方案下不生效 |
-| `trigger_keys` | 字符串数组 | — | `[]` | 旧写法，加载时迁移进 [`keys.key_actions`](/docs/guides/config/keys#key-actions)（动词 `temp_english`），按键绑定迁移完成后不再读取。要用符号键进临英，直接在 `key_actions` 里写，如 `quote = "temp_english"`；出厂不绑，仅 Shift + 字母触发 |
+| `trigger_keys` | 字符串数组 | — | `[]` | 旧写法，加载时迁移进 [`keys.key_actions`](/docs/guides/config/keys#key-actions)（动词 `temp_english`），按键绑定迁移完成后不再读取。要用符号键进临英，直接在 `key_actions` 里写，如 `quote = "temp_english"`；默认不绑，仅 Shift + 字母触发 |
 | `allow_symbols` | 布尔 | — | `false` | 总开关：符号与数字是否直接进入临英缓冲，而非上屏退出或选词。放行哪些字符由 `symbol_chars` 决定 |
 | `symbol_chars` | 字符串 | — | `"0123456789+-_.@#/"` | 允许进入缓冲的字符白名单<Since v="0.115" />，**逐字符字面匹配**，不支持 `a-z` 这类范围写法。未列入的字符保持原有职责（详见[临时英文的字符白名单](/docs/settings/input/temp-modes#temp-english-symbol-chars)）。留空则一个都不放行 |
 | `space_as_input` | 布尔 | — | `false` | 空格是否作为输入字符（而非触发上屏） |
@@ -371,7 +371,7 @@ hotkey = ""                 # 专用直达热键，空 = 不注册
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
 | `enabled` | 布尔 | — | `true` | 临时拼音总开关 |
-| `trigger_keys` | 字符串数组 | — | `["backtick"]` | 旧写法，加载时迁移进 [`keys.key_actions`](/docs/guides/config/keys#key-actions)（动词 `temp_pinyin`），按键绑定迁移完成后不再读取。出厂的反引号即 `backtick = "temp_pinyin"`，改键请直接写 `key_actions`。只认符号键；`z` 进临拼改由方案的 [`z_key_action`](/docs/settings/schema/codetable#z-key-action) 配 |
+| `trigger_keys` | 字符串数组 | — | `["backtick"]` | 旧写法，加载时迁移进 [`keys.key_actions`](/docs/guides/config/keys#key-actions)（动词 `temp_pinyin`），按键绑定迁移完成后不再读取。默认的反引号即 `backtick = "temp_pinyin"`，改键请直接写 `key_actions`。只认符号键；`z` 进临拼改由方案的 [`z_key_action`](/docs/settings/schema/codetable#z-key-action) 配 |
 | `hotkey` | 字符串 | — | `""` | 专用直达热键（如 `"ctrl+shift+p"`，空串 = 不注册）；与 `key_actions` 里的 `temp_pinyin` 引导键共存，热键进入时组合区不写引导符。组合键也可以直接写进 `key_actions`：`"ctrl+shift+p" = "temp_pinyin"`。默认空 |
 | `candidate_layout` | 枚举 | `follow` / `vertical` / `horizontal` | `"follow"` | 临拼期间的候选窗排列方向，见[模式级候选布局](#模式级候选布局) |
 
@@ -394,7 +394,7 @@ lookup_disabled_dicts = false      # 反查模式与行内通配也查未启用�
 | `candidate_layout` | 枚举 | `follow` / `vertical` / `horizontal` | `"follow"` | 反查模式期间的候选窗排列方向，见[模式级候选布局](#模式级候选布局) |
 | `lookup_disabled_dicts` <Since v="0.125" /> | 布尔 | — | `false` | 反查模式、行内通配与命令栏剪贴板反查（后两者 <Since v="0.129" />）也查未启用的扩展词库，排在已启用之后，注释前带 `*`；不影响普通候选与候选注释反查；反查模式需先绑定进入键才用得上 |
 
-进入键在 [`key_actions`](/docs/guides/config/keys#key-actions) 里绑动词 `reverse`，出厂不绑；也可在方案页的 `z_key_action` 选 `reverse`（此时 z 是引导键，不是首位通配符）。旧配置里残留的 `input.reverse.enabled`、`schema.codetable.lookup_disabled_dicts` 会被忽略。详见[反查模式](/docs/guides/reverse-mode)。
+进入键在 [`key_actions`](/docs/guides/config/keys#key-actions) 里绑动词 `reverse`，默认不绑；也可在方案页的 `z_key_action` 选 `reverse`（此时 z 是引导键，不是首位通配符）。旧配置里残留的 `input.reverse.enabled`、`schema.codetable.lookup_disabled_dicts` 会被忽略。详见[反查模式](/docs/guides/reverse-mode)。
 
 ## 模式级候选布局
 
@@ -410,7 +410,7 @@ lookup_disabled_dicts = false      # 反查模式与行内通配也查未启用�
 
 各模式的键位置不同（末行的**方案级**不是模式，见表下说明）：
 
-| 模式 | 配置键 | 出厂默认 | 设置工具 |
+| 模式 | 配置键 | 默认 | 设置工具 |
 | --- | --- | --- | --- |
 | 临时拼音 | `input.temp_pinyin.candidate_layout` | `follow` | ✅ 下拉 |
 | 反查模式 | `input.reverse.candidate_layout` | `follow` | ✅ 下拉 |
@@ -505,14 +505,14 @@ state_ttl_secs = 120                               # 配对状态存活期（秒
 
 ```toml
 [input.rare_char]
-trigger_keys = []     # 引导键，出厂不绑 = 模式默认关闭
+trigger_keys = []     # 引导键，默认不绑 = 模式默认关闭
 include_blocks = []   # 额外纳入的 Unicode 区块
 ```
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
 | `trigger_keys` | 字符串数组 | 键名，同 `keys.key_actions` | `[]` | 引导键。加载时折算进 `keys.key_actions`（动词 `rare_char`），两处写了同一个键以 `key_actions` 为准 |
-| `include_blocks` | 字符串数组 | 区块名或预设组名（`emoji`、`符号`、`注音符号`、`平假名`…） | `[]` | 额外纳入本模式的区块。默认字表管不到的 emoji、注音符号、假名、间架结构符 ⿰ 之类，不写在这里就不会出现在候选里。出厂为空 = 只出生僻汉字 |
+| `include_blocks` | 字符串数组 | 区块名或预设组名（`emoji`、`符号`、`注音符号`、`平假名`…） | `[]` | 额外纳入本模式的区块。默认字表管不到的 emoji、注音符号、假名、间架结构符 ⿰ 之类，不写在这里就不会出现在候选里。默认为空 = 只出生僻汉字 |
 
 ## Emoji 候选（input.emoji） <Since v="0.121" /> [#emoji]
 
@@ -537,17 +537,17 @@ frost_emoji = true
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
 | `enabled` | 布尔 | — | `false` | 总开关 |
-| `scope` | 枚举 | `exact` / `all` / `off` | `"exact"` | 适用范围。`exact` = 只为**完整匹配**的词追加；`all` = 前缀补全、子短语之类的候选也追加。出厂 `exact`：那些候选本身就是「猜」出来的，再挂一个 emoji 只会放大噪音 |
+| `scope` | 枚举 | `exact` / `all` / `off` | `"exact"` | 适用范围。`exact` = 只为**完整匹配**的词追加；`all` = 前缀补全、子短语之类的候选也追加。默认 `exact`：那些候选本身就是「猜」出来的，再挂一个 emoji 只会放大噪音 |
 | `show_as` | 枚举 | `after` / `tail` | `"after"` | 显示位置。`after` = 紧随对应词之后，其后候选的序号顺延；`tail` = 追加到常用候选之后，原有序号不变 |
 | `max_per_word` | 整数 | — | `3` | 一个词最多产出几个 emoji。对普通词表几乎不触发（平均 1.09 个/词），真正拦的是分类词表 |
-| `max_hosts` | 整数 | — | `1` | 只为候选列表的前 N 个候选做扩展。出厂 `1`（只扩首选）——这是把「候选序号漂移」控制住的主要手段 |
-| `min_word_chars` | 整数 | — | `2` | 宿主候选至少要有几个字才触发。出厂 `2`：单字（「一」→ 1️⃣）噪音最大且最没用 |
-| `categories` | 布尔 | — | `false` | 是否加载分类词表（「动物」→ 整组动物 emoji）。出厂关：干扰几乎全集中在这 166 条上；但它也是「我想找个动物表情」时唯一好用的入口，故做成独立开关 |
-| `block_auto_commit` <Since v="0.128" /> | 布尔 | — | `false` | （全路径 `input.emoji.block_auto_commit`）候选里有追加的 emoji / 附加模块符号时，不做全码唯一自动上屏（码表与短语两侧；顶码上屏不受影响）。出厂关：追加候选不计入「唯一」判断 |
+| `max_hosts` | 整数 | — | `1` | 只为候选列表的前 N 个候选做扩展。默认 `1`（只扩首选）——这是把「候选序号漂移」控制住的主要手段 |
+| `min_word_chars` | 整数 | — | `2` | 宿主候选至少要有几个字才触发。默认 `2`：单字（「一」→ 1️⃣）噪音最大且最没用 |
+| `categories` | 布尔 | — | `false` | 是否加载分类词表（「动物」→ 整组动物 emoji）。默认关：干扰几乎全集中在这 166 条上；但它也是「我想找个动物表情」时唯一好用的入口，故做成独立开关 |
+| `block_auto_commit` <Since v="0.128" /> | 布尔 | — | `false` | （全路径 `input.emoji.block_auto_commit`）候选里有追加的 emoji / 附加模块符号时，不做全码唯一自动上屏（码表与短语两侧；顶码上屏不受影响）。默认关：追加候选不计入「唯一」判断 |
 
 ### 附加模块（input.emoji.modules） <Since v="0.126" /> [#emoji-modules]
 
-每个模块一个布尔开关，键写在 `[input.emoji.modules]` 下；没写的键按出厂值。内置模块来自白霜拼音（见下表）；用户数据目录 `emoji\` 下放的 OpenCC 格式 `.txt` 也会成为模块，键是文件名（去掉 `.txt`），出厂关，见[设置页说明](/docs/settings/input#emoji-modules)。查询时排在主词表（与分类词表）之后，按下表顺序拼接，再按 `max_per_word` 截断，带不带 U+FE0F 的同一符号只算一个。
+每个模块一个布尔开关，键写在 `[input.emoji.modules]` 下；没写的键按默认值。内置模块来自白霜拼音（见下表）；用户数据目录 `emoji\` 下放的 OpenCC 格式 `.txt` 也会成为模块，键是文件名（去掉 `.txt`），默认关，见[设置页说明](/docs/settings/input#emoji-modules)。查询时排在主词表（与分类词表）之后，按下表顺序拼接，再按 `max_per_word` 截断，带不带 U+FE0F 的同一符号只算一个。
 
 | 键 | 默认 | 内容 |
 | --- | --- | --- |
@@ -599,14 +599,14 @@ candidate_layout = "follow"                     # 候选窗布局
 ```toml
 [input.email]
 enabled = false                      # 邮箱模式总开关
-suffixes = ["qq.com", "163.com"]     # 预置后缀（出厂 24 条，此处节略）
+suffixes = ["qq.com", "163.com"]     # 预置后缀（默认 24 条，此处节略）
 candidate_layout = "follow"          # 候选窗布局
 ```
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
 | `enabled` | 布尔 | — | `false` | 邮箱输入模式总开关 |
-| `suffixes` | 字符串数组 | — | 出厂 24 条常用后缀 | 候选里预置的邮箱后缀。**存 `@` 之后的部分**（`qq.com` 而不是 `@qq.com`）。这是数组不是映射表，在设置里删干净就是真的空表，不会被出厂值合回来 |
+| `suffixes` | 字符串数组 | — | 默认 24 条常用后缀 | 候选里预置的邮箱后缀。**存 `@` 之后的部分**（`qq.com` 而不是 `@qq.com`）。这是数组不是映射表，在设置里删干净就是真的空表，不会被默认值合回来 |
 | `candidate_layout` | 枚举 | `follow` / `vertical` / `horizontal` | `"follow"` | 见[模式级候选布局](#模式级候选布局) |
 
 与网址模式的差别在**触发判据**：那边是「已打的字恰好等于某个前缀」，这边是「本键是 `@` 且前面已经打了字」。**空缓冲按 `@` 不会进入**，`@` 照常作标点上屏——否则每次想单独打一个 `@` 都会掉进模式里；这个条件同时也是「用户名从哪来」的答案。
@@ -645,7 +645,7 @@ candidate_layout = "follow"   # 候选窗布局
 | `prefixes` | 字符串数组 | — | `["u+", "U+"]` | 触发前缀（恰好匹配即进入）。**按字面匹配，区分大小写**——这是与 `input.url` 的刻意差异：`U+` 是 Unicode 的标准写法，大小写在这里携带真实信息 |
 | `candidate_layout` | 枚举 | `follow` / `vertical` / `horizontal` | `"follow"` | 见[模式级候选布局](#模式级候选布局)。与网址那项不同，**本项有实际效果**——码点输入会实实在在出一条候选 |
 
-出厂两条前缀各走一个入口，两者共用这一张表：小写 `u+` 由码表缓冲触发；大写 `U+` 因 Shift+U 会先被临时英文接管，由临时英文转交进来。**关掉临时英文不影响 `U+`**——那时大写字母落普通输入、缓冲里是小写 `u`，仍由 `u+` 那条命中。
+默认两条前缀各走一个入口，两者共用这一张表：小写 `u+` 由码表缓冲触发；大写 `U+` 因 Shift+U 会先被临时英文接管，由临时英文转交进来。**关掉临时英文不影响 `U+`**——那时大写字母落普通输入、缓冲里是小写 `u`，仍由 `u+` 那条命中。
 
 无效码点不出候选，此时按空格上屏的是你打的原文。候选的注释里给出该码点所属的 Unicode 区块名，与候选右键菜单的「类型」列同源。
 
@@ -685,7 +685,7 @@ enabled = false  # 繁入简出总开关
 `input.s2t` 与 `input.t2s` **只能开一个**，开这个会自动把那个关掉（并落盘，不是只改内存）。内部候选域只有一个，两个方向同时开等于先转过去再转回来，产物是绕了一圈的近似原文——繁体简体都拿不到。设置页的两个开关也做了互斥。
 </Callout>
 
-开关键是 [`keys.toggle_t2s`](/docs/guides/config/keys#功能快捷键)，出厂 `"none"`（不绑）。工具栏另有一格 `t2s`，出厂不显示（见 [`ui.langbar.items`](/docs/guides/config/ui)），常态显「简」、亮起表示正在转换。状态气泡显示的是「繁→简」而不是单字。
+开关键是 [`keys.toggle_t2s`](/docs/guides/config/keys#功能快捷键)，默认 `"none"`（不绑）。工具栏另有一格 `t2s`，默认不显示（见 [`ui.langbar.items`](/docs/guides/config/ui)），常态显「简」、亮起表示正在转换。状态气泡显示的是「繁→简」而不是单字。
 
 ## 命令栏（input.cmdbar）
 
@@ -729,7 +729,7 @@ min_prefix = 2       # 触发前缀导航列举的最小输入长度
 
 ```toml
 [input.caret]
-add_word_via_composition = false    # 造词：出厂就走了这个出口
+add_word_via_composition = false    # 造词：默认就走了这个出口
 temp_pinyin_via_composition = true  # 临时拼音
 special_via_composition = true      # 引导键特殊模式
 rare_char_via_composition = true    # 生僻字
@@ -750,7 +750,7 @@ rare_char_via_composition = true    # 生僻字
 <Callout type="warn" title="为什么不干脆四个都关">
 很多程序的 Win32 取坐标接口给不出正确坐标，**只有基于组合区的那条准**，占位空格正是为兼容它们而存在。一律关掉是拿「吃字」换「候选窗错位」——错位影响的是所有人的日常输入，吃字只在「选中着文字又去按热键」时才发生。所以做成逐模式开关，按你自己的程序实测逐个调。
 
-出厂只关造词：它弹的是预览窗，对坐标精度的敏感度低于候选列表，实测关掉后位置仍然正确。另三个弹的是候选列表，错位的观感与代价更大。
+默认只关造词：它弹的是预览窗，对坐标精度的敏感度低于候选列表，实测关掉后位置仍然正确。另三个弹的是候选列表，错位的观感与代价更大。
 </Callout>
 
 只对**直达热键**那条进入方式生效。用引导键（`` ` ``、`z` 等）进入时组合区里有真实内容（引导符），那时的组合区是显示所必需的，与「为取坐标插一个占位」不是一回事，本段不参与。

@@ -8,7 +8,7 @@ import { Since } from "@/components/since";
 <Since v="0.132" />
 
 <Callout type="info" title="实验性功能">
-扩展程序目前是**实验性**功能，出厂关闭，只支持 Windows。协议、清单格式和设置界面在后续版本里可能调整，遇到问题请到[论坛](https://forum.windinput.com)反馈。
+扩展程序目前是**实验性**功能，默认关闭，只支持 Windows。协议、清单格式和设置界面在后续版本里可能调整，遇到问题请到[论坛](https://forum.windinput.com)反馈。
 </Callout>
 
 <Callout type="warn" title="扩展程序能收到你输入的内容">
@@ -96,7 +96,7 @@ extensions\
 
 ```toml
 [extensions]
-enabled = true            # 总开关，出厂 false
+enabled = true            # 总开关，默认 false
 
 [[extensions.list]]
 id = "keysound"           # 扩展目录名

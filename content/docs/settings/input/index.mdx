@@ -77,7 +77,7 @@ import { Since } from "@/components/since";
 
 管的是**每次激活输入法时从什么状态开始**。
 
-| 选项 | 说明 | 出厂 |
+| 选项 | 说明 | 默认 |
 | --- | --- | --- |
 | 中英状态作用域 | 全局统一 / 按应用独立 | 全局统一 |
 | 记忆前次状态 | 恢复上次的中英文、全半角和标点状态 | 关 |
@@ -106,7 +106,7 @@ import { Since } from "@/components/since";
 
 | 选项 | 说明 |
 | --- | --- |
-| 生僻字触发键 | 出厂**不绑任何键**，要用先在这里选一个。只能选符号键——字母键请到方案页的「[z 键引导功能](/docs/settings/schema/codetable#z-key-action)」配 |
+| 生僻字触发键 | 默认**不绑任何键**，要用先在这里选一个。只能选符号键——字母键请到方案页的「[z 键引导功能](/docs/settings/schema/codetable#z-key-action)」配 |
 | 生僻字范围 | 默认只出生僻汉字。emoji、符号这些既不算常用也不算生僻，要它们出现就在这里勾上 |
 
 <Callout type="info" title="不绑触发键就是关闭">
@@ -151,7 +151,7 @@ import { Since } from "@/components/since";
 
 **简入繁出**日常开关用快捷键 `Ctrl + Shift + J`，或[功能主菜单](/docs/start/first-input#context-menu)里的「简入繁出」；变体只能在这里选。
 
-**繁入简出**出厂没有绑快捷键（`keys.toggle_t2s` 默认 `none`），要用请去[按键页 → 功能快捷键](/docs/settings/keys#function-keys)自己配一个。工具栏另有一格「繁→简」，出厂不显示，在[外观页 → 工具栏](/docs/settings/appearance#toolbar)里打开。
+**繁入简出**默认没有绑快捷键（`keys.toggle_t2s` 默认 `none`），要用请去[按键页 → 功能快捷键](/docs/settings/keys#function-keys)自己配一个。工具栏另有一格「繁→简」，默认不显示，在[外观页 → 工具栏](/docs/settings/appearance#toolbar)里打开。
 
 ## Emoji/OpenCC <Since v="0.121" /> [#emoji]
 

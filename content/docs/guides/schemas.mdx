@@ -25,7 +25,7 @@ import { Since } from "@/components/since";
 | `shuangpin.schema.toml` | 双拼 |
 | `wubi86.schema.toml` | 五笔 86 |
 | `wubi86_pinyin.schema.toml` | 五笔拼音混输 |
-| `stroke.schema.toml` <Since v="0.124" /> | 笔画（出厂不在切换列表；全拼辅助码引用它） |
+| `stroke.schema.toml` <Since v="0.124" /> | 笔画（默认不在切换列表；全拼辅助码引用它） |
 
 在用户目录放一个同名文件即**整份替换**内置那份，见[同结构覆盖机制](/docs/guides/config#同结构覆盖机制)。
 
@@ -138,7 +138,7 @@ sentence_input = true
 
 - **只在超过 `max_code_length` 时触发**，码长以内的输入行为分毫不变。
 - 组合区会显示切分结果（如 `aawt'aawt`），据此能看出引擎把编码断在了哪里。
-- 切分不对时用**手动分隔符**划定边界，如 `q'j` 强制断成两个单元。分隔符键沿用[拼音分隔符](/docs/settings/schema/pinyin#拼音分隔符)的设置：出厂 `auto` 会视 `'` 是否已被占作选择键，在 `'` 与反引号之间自动选一个；不确定实际是哪个键时，把它显式设成 `quote` 或 `backtick`。
+- 切分不对时用**手动分隔符**划定边界，如 `q'j` 强制断成两个单元。分隔符键沿用[拼音分隔符](/docs/settings/schema/pinyin#拼音分隔符)的设置：默认 `auto` 会视 `'` 是否已被占作选择键，在 `'` 与反引号之间自动选一个；不确定实际是哪个键时，把它显式设成 `quote` 或 `backtick`。
 
 ### 已知限制 [#sentence-input-limits]
 
@@ -288,7 +288,7 @@ type = "rime_codetable" # 目录里词库的类型，取值同 dictionaries 的 
 - 自动登记的词库：`id` 为 `dir:<相对路径去掉 .dict.yaml>`（如 `dir:pinyin/ext/idiom`），`label` 取词库头部 `name:`、没有就用文件名，`enabled` 由用户在设置里翻、照常写进覆盖层
 - 码表方案的这类词库排在已声明的词库之后（`base_order` 递增）；拼音方案不看 `base_order`，与主词库一起排序
 - **跳过**：方案里已用 `[[dictionaries]]` 手写声明的同一文件（手写的优先）；已被某个已声明词库的 `import_tables` 引用、且确实会被它加载的文件（避免同一批词加载两遍）
-- 出厂方案都没有声明，用的就是默认的 `ext`；用法见[方案设置 · 自己添加扩展词库](/docs/settings/schema#dict-dirs)。全拼、双拼随包附带的 16 张放在程序目录的 `pinyin/ext` 下，并在方案里另用 `[[dictionaries]]` 逐张声明（`id` 为 `cell_<文件名>`），只为给出中文名称
+- 内置方案都没有声明，用的就是默认的 `ext`；用法见[方案设置 · 自己添加扩展词库](/docs/settings/schema#dict-dirs)。全拼、双拼随包附带的 16 张放在程序目录的 `pinyin/ext` 下，并在方案里另用 `[[dictionaries]]` 逐张声明（`id` 为 `cell_<文件名>`），只为给出中文名称
 
 ## 词库文件（.dict.yaml）
 

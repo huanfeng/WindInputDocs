@@ -153,7 +153,7 @@ primary = "#0066CC"     # 只改主色，其余外观沿用 default
 | `hide_pager` | bool | 隐藏整个翻页栏（含箭头） |
 | `show_page_number` | bool | 显示页码文字 |
 | `pager_align` | string | 独立翻页栏行的水平对齐（`left` / `center` / `right`，默认 `center`）；仅竖排独立翻页栏生效，开启「并入编码栏」时固定右对齐 |
-| `vertical_max_width` | number | 竖排模式最大宽度（dp），`0` = 不限 <Since v="0.118" />。出厂 0.118 起由 `600` 改为 `0`——超宽候选此前会被硬裁且不带省略号。仍需上限的主题显式配即可 |
+| `vertical_max_width` | number | 竖排模式最大宽度（dp），`0` = 不限 <Since v="0.118" />。默认 0.118 起由 `600` 改为 `0`——超宽候选此前会被硬裁且不带省略号。仍需上限的主题显式配即可 |
 
 `[views]` 按具名节点描述各窗口的盒模型（内外边距、边框、圆角、背景、字体、阴影等），字段较多且随版本演进。制作或调整几何时，建议直接以内置主题文件为模板，或用主题编辑器可视化编辑。
 
@@ -288,9 +288,9 @@ pinyin_hint = { light = "#C2410C", dark = "#FDBA74" }
 3. 平时的 `[text.roles]` 里的 `pinyin_hint`；
 4. 候选注释色。
 
-所以不配就整体跟随注释色；出厂主题配了橙色。值的写法同上。
+所以不配就整体跟随注释色；内置主题配了橙色。值的写法同上。
 
-注释里的 `${correct_pinyin}`（[正确拼音](/docs/settings/appearance/candidate-comment#correct-pinyin)）用的是 `[comment.roles]` 里的 `correct_pinyin` 角色，出厂主题同样配了橙色，与这里的正文提示同色；主题没配时随注释色。
+注释里的 `${correct_pinyin}`（[正确拼音](/docs/settings/appearance/candidate-comment#correct-pinyin)）用的是 `[comment.roles]` 里的 `correct_pinyin` 角色，内置主题同样配了橙色，与这里的正文提示同色；主题没配时随注释色。
 
 #### 哪个颜色生效 [#role-color-order]
 
@@ -309,11 +309,11 @@ pinyin_hint = { light = "#C2410C", dark = "#FDBA74" }
 就在 `[comment.selected.roles]` 里单列（见下面的配方）。
 
 「换了」看的是最终显示的颜色：写了 `[comment.selected] color`、但与平时相同，也算没换。亮色、暗色模式
-各自判断。出厂主题都没给选中、悬停换注释颜色，所以角色色在选中时照常显示。
+各自判断。内置主题都没给选中、悬停换注释颜色，所以角色色在选中时照常显示。
 
-#### 出厂主题的角色色 [#factory-roles]
+#### 内置主题的角色色 [#factory-roles]
 
-出厂主题都继承基础主题 `_base`，它给悬停提示配了这一组角色色（颜色名见[标准色](#standard-colors)）。
+内置主题都继承基础主题 `_base`，它给悬停提示配了这一组角色色（颜色名见[标准色](#standard-colors)）。
 候选注释**不配**，保持原来的注释色：
 
 | 表 | 角色 | 颜色 |
@@ -612,7 +612,7 @@ color = "${on_accent}"        # 选中态注释改为白色（你的主题本来
 code_rev = "#FFE08A"          # 选中时编码用浅黄，其余注释仍是白色
 ```
 
-出厂主题没有换选中态注释颜色，用不着这一步。模板里的内联颜色对应的写法是 `selected=`，见
+内置主题没有换选中态注释颜色，用不着这一步。模板里的内联颜色对应的写法是 `selected=`，见
 [选中与悬停时的颜色](/docs/settings/appearance/candidate-comment#inline-color-states)。
 
 
