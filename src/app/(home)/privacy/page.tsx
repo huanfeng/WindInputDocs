@@ -215,7 +215,7 @@ const desktopNet: NetFeature[] = [
 const androidPermissions = [
   {
     title: "网络",
-    body: "用于检查更新（你点了才请求），以及你启用数据同步后连接你自己配置的存储。可在系统设置里收回。",
+    body: "用于检查更新（自动检查默认关闭，由你打开），以及你启用数据同步后连接你自己配置的存储。可在系统设置里收回。",
   },
   {
     title: "振动",
@@ -388,7 +388,7 @@ export default function PrivacyPage() {
           安卓版申请了网络权限，但
           <strong className="font-semibold text-fd-foreground">
             只用于「设置 → 关于 →
-            检查更新」（你点了才联网）和你自己启用的数据同步
+            检查更新」（自动检查默认关闭，由你打开）和你自己启用的数据同步
           </strong>
           。检查更新向 <code className="font-mono">windinput.com</code>{" "}
           请求一份公开的版本信息，与用浏览器打开网页相同，请求里不带输入内容和设备标识；发现新版本后只把下载链接交给浏览器，由你自己决定是否下载。
