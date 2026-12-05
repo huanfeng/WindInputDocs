@@ -12,6 +12,7 @@ import { notFound } from "next/navigation";
 import { DocsFeedback } from "@/components/docs-feedback";
 import { DocsVersion } from "@/components/docs-version";
 import { getMDXComponents } from "@/components/mdx";
+import { isAndroidDocUrl } from "@/lib/android-gate";
 import { gitConfig } from "@/lib/shared";
 import { getUnreleasedAnchors } from "@/lib/since-index";
 import {
@@ -55,7 +56,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
           markdownUrl={markdownUrl}
           githubUrl={`https://github.com/${gitConfig.user}/${gitConfig.repo}/blob/${gitConfig.branch}/content/docs/${page.path}`}
         />
-        <DocsVersion />
+        <DocsVersion android={isAndroidDocUrl(page.url)} />
       </div>
       <DocsBody>
         <MDX
