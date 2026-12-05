@@ -1,17 +1,5 @@
 "use client";
 import type { SortedResult } from "fumadocs-core/search";
-import { useDocsSearch } from "fumadocs-core/search/client";
-import {
-  SearchDialog,
-  SearchDialogClose,
-  SearchDialogContent,
-  SearchDialogHeader,
-  SearchDialogIcon,
-  SearchDialogInput,
-  SearchDialogList,
-  SearchDialogOverlay,
-  type SharedProps,
-} from "fumadocs-ui/components/dialog/search";
 import type { SearchPage } from "@/app/api/search-index/route";
 
 /**
@@ -80,7 +68,7 @@ function escapeMarkdown(s: string) {
 
 /** 命中词包进 <mark>。先去掉行内代码的反引号：Markdown 渲染不会在代码里解析 <mark>。 */
 function highlight(text: string, re: RegExp): string {
-  const plain = text.replace(/`/g, "");
+  const plain = text.replace(/`|\*\*/g, "");
   let out = "";
   let i = 0;
   for (const m of plain.matchAll(re)) {
@@ -197,34 +185,25 @@ function runSearch(pages: IndexedPage[], query: string): SortedResult[] {
   return results;
 }
 
-const substringClient = {
-  deps: [] as unknown[],
-  async search(query: string) {
-    return runSearch(await loadIndex(), query);
-  },
-};
+/** 供侧栏搜索框等其它入口复用同一份索引与排序。 */
+export async function searchDocs(query: string): Promise<SortedResult[]> {
+  return runSearch(await loadIndex(), query);
+}
 
-export default function DefaultSearchDialog(props: SharedProps) {
-  const { search, setSearch, query } = useDocsSearch({
-    client: substringClient,
-  });
+/** 含有该字串的页面 url，按侧栏顺序。整串字面匹配，与页内「逐处跳转」同一口径。 */
+export async function findPages(query: string): Promise<string[]> {
+  const needle = query.trim().toLowerCase();
+  if (!needle) return [];
+  return (await loadIndex())
+    .filter(
+      (p) =>
+        p.tl.includes(needle) ||
+        p.s.some((s) => s.hl.includes(needle) || s.xl.includes(needle)),
+    )
+    .map((p) => p.u);
+}
 
-  return (
-    <SearchDialog
-      search={search}
-      onSearchChange={setSearch}
-      isLoading={query.isLoading}
-      {...props}
-    >
-      <SearchDialogOverlay />
-      <SearchDialogContent>
-        <SearchDialogHeader>
-          <SearchDialogIcon />
-          <SearchDialogInput />
-          <SearchDialogClose />
-        </SearchDialogHeader>
-        <SearchDialogList items={query.data !== "empty" ? query.data : null} />
-      </SearchDialogContent>
-    </SearchDialog>
-  );
+/** 提前加载索引（输入框获得焦点时调用），首次输入就不用等下载。 */
+export function preloadSearchIndex() {
+  loadIndex().catch(() => {});
 }

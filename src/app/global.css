@@ -120,3 +120,14 @@ html > body[data-scroll-locked] {
 :root:not([data-preview]) [data-unreleased] {
   display: none;
 }
+
+/* 文档页「本页查找」（components/sidebar-search.tsx）：用 CSS Custom Highlight API 标出命中，
+   不改 DOM，所以不会打断代码块、链接或水合。当前项用另一种颜色，与浏览器 Ctrl+F 的习惯一致。 */
+::highlight(find-all) {
+  background-color: rgb(250 204 21 / 0.5);
+  color: inherit;
+}
+::highlight(find-current) {
+  background-color: rgb(249 115 22);
+  color: white;
+}

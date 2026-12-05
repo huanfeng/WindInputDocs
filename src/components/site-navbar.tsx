@@ -15,10 +15,6 @@ import {
   type LinkItemType,
   resolveLinkItems,
 } from "fumadocs-ui/layouts/shared";
-import {
-  FullSearchTrigger,
-  SearchTrigger,
-} from "fumadocs-ui/layouts/shared/slots/search-trigger";
 import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
 import { ArrowUpRight, Menu, PanelLeft } from "lucide-react";
 import Image from "next/image";
@@ -38,25 +34,6 @@ import { appName, githubUrl, navLinks } from "@/lib/shared";
  */
 export function HomeNavbar() {
   return <SiteNavbar variant="home" />;
-}
-
-/** 文档侧栏顶部的折叠按钮。折叠后由顶栏上的同名按钮负责重新展开。 */
-export function SidebarCollapseButton({
-  className,
-  ...props
-}: ComponentProps<"div">) {
-  return (
-    <div className={cn("flex justify-end", className)} {...props}>
-      <SidebarCollapseTrigger
-        className={cn(
-          buttonVariants({ color: "ghost", size: "icon-sm" }),
-          "-me-1.5 text-fd-muted-foreground",
-        )}
-      >
-        <PanelLeft />
-      </SidebarCollapseTrigger>
-    </div>
-  );
 }
 
 export function DocsNavbar() {
@@ -124,16 +101,8 @@ function SiteNavbar({ variant }: { variant: "home" | "docs" }) {
 
             <div className="ms-auto flex min-w-0 items-center gap-2">
               <SiteNotice />
-              {/* 宽屏导航刚展开的那一档（lg 到 1120px）链接已占满一行，完整搜索框会被
-                  压到「搜索」二字折行——这一档与窄屏一样改用图标按钮 */}
-              <FullSearchTrigger
-                hideIfDisabled
-                className="w-full max-w-[240px] min-w-0 rounded-full ps-2.5 max-md:hidden lg:max-[1120px]:hidden"
-              />
-              <SearchTrigger
-                hideIfDisabled
-                className="shrink-0 p-2 md:hidden lg:max-[1120px]:inline-flex"
-              />
+              {/* 搜索只在文档页的侧栏顶部（components/sidebar-search.tsx）；
+                  主页、下载、更新记录没有可搜的内容，顶栏不放搜索 */}
               <ThemeSwitch className="shrink-0 max-md:hidden" />
               {iconItems.map((item, i) => (
                 <NavbarLink

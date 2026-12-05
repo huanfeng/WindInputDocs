@@ -1,5 +1,6 @@
 import { DocsLayout } from "fumadocs-ui/layouts/notebook";
-import { DocsNavbar, SidebarCollapseButton } from "@/components/site-navbar";
+import { SidebarBanner } from "@/components/sidebar-search";
+import { DocsNavbar } from "@/components/site-navbar";
 import { baseOptions } from "@/lib/layout.shared";
 import { getVisiblePageTree } from "@/lib/source";
 
@@ -12,7 +13,7 @@ export default function Layout({ children }: LayoutProps<"/docs">) {
       {...base}
       nav={{ ...nav, mode: "top" }}
       slots={{ header: DocsNavbar }}
-      sidebar={{ banner: SidebarCollapseButton }}
+      sidebar={{ banner: SidebarBanner }}
     >
       {children}
     </DocsLayout>

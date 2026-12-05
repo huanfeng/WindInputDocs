@@ -102,5 +102,8 @@ export async function GET() {
     });
   }
 
+  // 按侧栏顺序输出：客户端「逐处跳转」靠这个顺序决定下一个命中在哪一页
+  const rank = new Map([...crumbs.keys()].map((u, i) => [u, i]));
+  pages.sort((a, b) => (rank.get(a.u) ?? 1e9) - (rank.get(b.u) ?? 1e9));
   return Response.json(pages);
 }
