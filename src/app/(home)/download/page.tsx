@@ -497,7 +497,9 @@ export default function DownloadPage() {
                 {android.abi}）
               </li>
               <li>安装后在系统设置里启用清风输入法，并切换为当前输入法</li>
-              <li>应用内「设置 → 关于 → 检查更新」可查询新版本，也可选择更新通道</li>
+              <li>
+                应用内「设置 → 关于 → 检查更新」可查询新版本，也可选择更新通道
+              </li>
               <li>
                 详细说明见{" "}
                 <Link
