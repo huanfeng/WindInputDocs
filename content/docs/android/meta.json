@@ -2,5 +2,10 @@
   "title": "Android 版",
   "description": "Android 版的安装、使用与设置",
   "root": true,
-  "pages": ["index"]
+  "pages": [
+    "index",
+    "keyboard",
+    "schemas",
+    "settings"
+  ]
 }
