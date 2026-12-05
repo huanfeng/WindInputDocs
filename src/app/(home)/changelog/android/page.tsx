@@ -1,6 +1,7 @@
 import { Link2 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChangelogTabs } from "@/components/changelog-tabs";
 import { ReleaseNotes } from "@/components/release-notes";
 import { androidChangelog } from "@/lib/android-release";
 import { releasesUrl } from "@/lib/shared";
@@ -15,13 +16,9 @@ export default function AndroidChangelogPage() {
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <h1 className="text-4xl font-black tracking-tight">Android 版更新记录</h1>
+      <h1 className="text-4xl font-black tracking-tight">更新记录</h1>
       <p className="mt-3 text-fd-muted-foreground">
-        Android 版目前是预览版，版本号与电脑版各自独立。电脑版的更新见{" "}
-        <Link href="/changelog" className="text-fd-primary hover:underline">
-          更新记录
-        </Link>
-        ；下载见{" "}
+        Android 版目前是预览版，版本号与电脑版各自独立；安装包见{" "}
         <Link
           href="/download#android"
           className="text-fd-primary hover:underline"
@@ -30,6 +27,7 @@ export default function AndroidChangelogPage() {
         </Link>
         。
       </p>
+      <ChangelogTabs current="android" />
 
       <div className="mt-10 flex flex-col">
         {entries.map((r) => {

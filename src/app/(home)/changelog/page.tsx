@@ -1,6 +1,7 @@
 import { ArrowRight, Link2, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChangelogTabs } from "@/components/changelog-tabs";
 import { ReleaseNotes } from "@/components/release-notes";
 import { SinceLinks } from "@/components/since-links";
 import { isFirstOfMinor, releases } from "@/lib/releases";
@@ -21,15 +22,9 @@ export default function ChangelogPage() {
         <a href={releasesUrl} className="text-fd-primary hover:underline">
           GitHub Releases
         </a>
-        。Android 版的更新见{" "}
-        <Link
-          href="/changelog/android"
-          className="text-fd-primary hover:underline"
-        >
-          Android 版更新记录
-        </Link>
         。
       </p>
+      <ChangelogTabs current="desktop" />
 
       {/* 看更新记录的人多半是刚升级完、想知道新功能怎么开——本页每个版本块底部
           都挂着相关文档，但要滚很久才看得到，这里先给一个纵览全部版本的入口 */}
