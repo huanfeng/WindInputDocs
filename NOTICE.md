@@ -18,15 +18,13 @@
   - `cn_dicts/corrections.dict.yaml` — 错音词（weight=0，可查但不影响排序）
   - `rime_frost.dict.yaml` — 词库入口描述文件
 
-### 极点五笔 for Rime (rime-wubi86-jidian)
+### 清风五笔源数据 (WindInputDicts)
 
-- **用途**: 五笔 86 版码表数据源
-- **仓库**: https://github.com/KyleBing/rime-wubi86-jidian
-- **许可证**: Apache-2.0
-- **使用的文件**:
-  - `wubi86_jidian.dict.yaml` — 主码表
-  - `wubi86_jidian_extra.dict.yaml` — 扩展词库
-  - `wubi86_jidian_extra_district.dict.yaml` — 行政区域词库
+- **用途**: 五笔 86 版码表数据源（清风输入法自维护）
+- **仓库**: https://github.com/huanfeng/WindInputDicts
+- **许可证**: MIT
+- **来源**: 派生自 [rime-wubi86-jidian](https://github.com/KyleBing/rime-wubi86-jidian)（作者 Kyle Bing，MIT；
+  2026-10-29 之前为 Apache-2.0），单字补全来自社区整理
 
 ### 腾讯词向量
 
