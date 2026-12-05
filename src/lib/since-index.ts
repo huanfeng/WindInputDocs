@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isUnreleased, minorOf } from "./releases";
 import { source } from "./source";
+import { isUnreleasedFor, marksUnreleased } from "./unreleased";
 
 export interface SinceEntry {
   /** 展示名：小节标题，或整页新增时的页面标题 */
@@ -28,6 +29,7 @@ export interface SinceEntry {
 }
 
 const SINCE_RE = /<Since\s+v="([\d.]+)"\s*\/>/;
+const ANDROID_SINCE_RE = /<Since\s+v="([\d.]+)"\s+p="android"\s*\/>/;
 const HEADING_RE = /^(#{2,6})\s+(.+)$/;
 const ANCHOR_RE = /\[#([^\]]+)\]\s*$/;
 
@@ -133,6 +135,8 @@ function dedupeKey(title: string): string {
 }
 
 interface PageScan {
+  /** 安卓版本号标注、且尚未发布的小节锚点 */
+  unreleasedAnchors: string[];
   found: Array<{ version: string; entry: SinceEntry }>;
   /** 未发布的表格行 / 列表项拆出来的纯文本，用于把它们从搜索索引里摘掉。
    *
@@ -173,6 +177,7 @@ function fragmentsOf(line: string): string[] {
 function scanPage(text: string, url: string, pageTitle: string): PageScan {
   const found: Array<{ version: string; entry: SinceEntry }> = [];
   const unreleasedTexts = new Set<string>();
+  const unreleasedAnchors: string[] = [];
   const raw = text.split("\n");
   const lines = maskCode(text).split("\n");
 
@@ -188,8 +193,7 @@ function scanPage(text: string, url: string, pageTitle: string): PageScan {
     }
 
     // 表格行 / 列表项里的未发布标注：正文靠 CSS 藏，索引靠这些文本摘
-    const inlineSince = SINCE_RE.exec(line);
-    if (inlineSince && isUnreleased(inlineSince[1])) {
+    if (marksUnreleased(line)) {
       for (const fragment of fragmentsOf(raw[i].trim())) {
         unreleasedTexts.add(normalize(fragment));
       }
@@ -198,6 +202,16 @@ function scanPage(text: string, url: string, pageTitle: string): PageScan {
     const heading = HEADING_RE.exec(line);
     if (heading) {
       beforeFirstHeading = false;
+
+      // 安卓版本号的标注不进电脑版的版本索引，但未发布的小节仍要从目录与搜索里摘掉
+      const android = ANDROID_SINCE_RE.exec(heading[2]);
+      if (android) {
+        const a = ANCHOR_RE.exec(heading[2]);
+        if (a && isUnreleasedFor(android[1], "android")) {
+          unreleasedAnchors.push(a[1]);
+        }
+        continue;
+      }
 
       const since = SINCE_RE.exec(heading[2]);
       if (!since) continue;
@@ -246,7 +260,7 @@ function scanPage(text: string, url: string, pageTitle: string): PageScan {
     }
   }
 
-  return { found, unreleasedTexts };
+  return { found, unreleasedTexts, unreleasedAnchors };
 }
 
 interface Index {
@@ -280,6 +294,12 @@ function build(): Index {
     const scan = scanPage(text, page.url, page.data.title ?? "");
     if (scan.unreleasedTexts.size > 0) {
       unreleasedTexts.set(page.url, scan.unreleasedTexts);
+    }
+
+    if (scan.unreleasedAnchors.length > 0) {
+      const set = unreleasedAnchors.get(page.url) ?? new Set<string>();
+      for (const a of scan.unreleasedAnchors) set.add(a);
+      unreleasedAnchors.set(page.url, set);
     }
 
     for (const { version, entry } of scan.found) {

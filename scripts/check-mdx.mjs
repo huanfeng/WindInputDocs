@@ -117,9 +117,9 @@ const unreleasedProblems = [];
 
 const HEADING_RE = /^#{1,6}\s+(.+)$/;
 const SINCE_RE = /<Since\s+v="[^"]*"\s*\/>/;
-const SINCE_VERSION_RE = /<Since\s+v="([\d.]+)"\s*\/>/g;
+const SINCE_VERSION_RE = /<Since\s+v="([\d.]+)"(?:\s+p="(android)")?\s*\/>/g;
 /** 整页标注：正文开头独占一行的 `<Since>`，见 src/lib/unreleased.ts 的 pageSinceVersion。 */
-const PAGE_SINCE_RE = /^<Since\s+v="[\d.]+"\s*\/>$/;
+const PAGE_SINCE_RE = /^<Since\s+v="[\d.]+"(?:\s+p="android")?\s*\/>$/;
 /** 行尾的显式锚点声明，如 `[#top-protect]`。 */
 const ANCHOR_RE = /\[#[^\]]+\]\s*$/;
 /** 能被整块藏住的位置：表格行、列表项（标题另行判断）。 */
@@ -136,7 +136,30 @@ function minorPair(version) {
   return m ? [Number(m[1]), Number(m[2])] : [0, 0];
 }
 
-function isUnreleased(version) {
+/** 安卓版已发布的最新版本（含预发布），与 src/lib/android-version.ts 同一口径。 */
+const androidVersion = (() => {
+  try {
+    return JSON.parse(
+      readFileSync(join("data", "releases-android.json"), "utf8"),
+    )[0]?.version;
+  } catch {
+    return undefined;
+  }
+})();
+
+function isUnreleasedAndroid(version) {
+  if (!androidVersion) return true;
+  const core = (v) => v.split("-")[0].split(".").map(Number);
+  const a = core(version);
+  const b = core(androidVersion);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+  }
+  return false;
+}
+
+function isUnreleased(version, platform) {
+  if (platform === "android") return isUnreleasedAndroid(version);
   const [major, minor] = minorPair(version);
   const [curMajor, curMinor] = minorPair(currentVersion);
   return major > curMajor || (major === curMajor && minor > curMinor);
@@ -171,7 +194,7 @@ for (const root of ROOTS) {
       if (!hideable) {
         SINCE_VERSION_RE.lastIndex = 0;
         for (const m of trimmed.matchAll(SINCE_VERSION_RE)) {
-          if (!isUnreleased(m[1])) continue;
+          if (!isUnreleased(m[1], m[2])) continue;
           unreleasedProblems.push({
             file: relative(process.cwd(), file).split(sep).join("/"),
             line: index + 1,

@@ -10,7 +10,7 @@
 // 覆盖四种粒度中的三种：小节（标题连同其下正文）、表格行、列表项。**段落行内**的标注
 // 盖不住——那是句子里的并列成分，抽掉会留下病句，只能改写句子。scripts/check-mdx.mjs
 // 会把未发布版本的行内标注拦在 lint 阶段，不让它静默泄露。
-import { isUnreleased } from "./releases";
+import { isUnreleasedFor } from "./unreleased";
 
 interface Node {
   type: string;
@@ -24,16 +24,19 @@ interface Node {
 /** 标记后由 `:root:not([data-preview]) [data-unreleased]` 隐藏。 */
 const MARKER = "data-unreleased";
 
-/** 取 `<Since v="0.118" />` 的 v，非 Since 节点返回 null。 */
-function sinceVersion(node: Node): string | null {
+/** 取 `<Since v="0.118" />` 的 v 与 p（平台），非 Since 节点返回 null。 */
+function sinceOf(node: Node): { v: string; p?: string } | null {
   if (node.type !== "mdxJsxTextElement" && node.type !== "mdxJsxFlowElement") {
     return null;
   }
   if (node.name !== "Since") return null;
+  let v: string | undefined;
+  let p: string | undefined;
   for (const attr of node.attributes ?? []) {
-    if (attr.name === "v" && typeof attr.value === "string") return attr.value;
+    if (attr.name === "v" && typeof attr.value === "string") v = attr.value;
+    if (attr.name === "p" && typeof attr.value === "string") p = attr.value;
   }
-  return null;
+  return v ? { v, p } : null;
 }
 
 /** 子树里是否有指向未发布版本的 `<Since>`。
@@ -41,7 +44,8 @@ function sinceVersion(node: Node): string | null {
  * 自己递归而不用 unist-util-visit：那个包只是 fumadocs 的传递依赖，pnpm 的严格
  * node_modules 布局下直接 import 会解析失败，为几行遍历添一个直接依赖不划算。 */
 function hasUnreleasedSince(node: Node): boolean {
-  if (isUnreleased(sinceVersion(node) ?? "")) return true;
+  const since = sinceOf(node);
+  if (since && isUnreleasedFor(since.v, since.p)) return true;
   for (const child of node.children ?? []) {
     if (hasUnreleasedSince(child)) return true;
   }

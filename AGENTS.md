@@ -76,7 +76,10 @@ fumadocs 拿标题文字生成 id，徽章会在末尾留下空白，得到 `#�
 APK 镜像在 R2 桶根（`WindInputAndroid-<版本>.apk`，经下载网关计数），由安卓仓 `release-published.yml` 镜像）与 `data/releases-android.json`
 （更新记录）。**这两份文件是数据，合入不会让页面上线。**
 
-安卓文档**不用 `<Since>`**：那套版本索引按电脑版 releases.json 判断，安卓有自己的版本号，混用会污染。
+安卓文档用**带平台属性的标注** `<Since v="0.5.4" p="android" />`：安卓有自己的版本号，判据取
+`data/releases-android.json` 最新一条（预发布也算，只比 主.次.补丁），与电脑版的 `releases.json` 各算各的。
+隐藏规则（小节标题、表格行、列表项、整页标注）、构建期 lint、搜索索引摘除都同电脑版；但**不进**「新功能」页的版本索引
+（`since-index.ts` 只收电脑版）。安卓页里不要写不带 `p` 的 `<Since>`，那会按电脑版版本号判。
 
 **正式对外前的清单**（打开开关时一并做）：
 

@@ -6,20 +6,29 @@
 //
 // 单独成一个模块是为了不成环：since-index.ts 依赖 source，而 source 要用这里的
 // 过滤，放进去就会互相 import。这里只依赖版本判定，谁都能安全引用。
+import { isUnreleasedAndroid } from "./android-version";
 import { isUnreleased } from "./releases";
 
-const SINCE_RE = /<Since\s+v="([\d.]+)"\s*\/>/;
+/** `<Since v="0.118" />`；安卓版本号写成 `<Since v="0.5.4" p="android" />`。 */
+const SINCE_RE = /<Since\s+v="([\d.]+)"(?:\s+p="(android)")?\s*\/>/;
 /** 整页标注：`<Since>` 独占一行，行内不带别的东西。 */
-const PAGE_SINCE_RE = /^<Since\s+v="([\d.]+)"\s*\/>$/;
+const PAGE_SINCE_RE = /^<Since\s+v="([\d.]+)"(?:\s+p="(android)")?\s*\/>$/;
+
+/** 某个平台的版本号是否尚未发布。platform 缺省为电脑版。 */
+export function isUnreleasedFor(version: string, platform?: string): boolean {
+  return platform === "android"
+    ? isUnreleasedAndroid(version)
+    : isUnreleased(version);
+}
 const HEADING_RE = /^(#{1,6})\s+/;
 const FENCE_RE = /^([ \t]*)(`{3,}|~{3,})/;
 const TABLE_ROW_RE = /^\|/;
 const LIST_ITEM_RE = /^[-*+]\s/;
 
 /** 这一行是不是指向未发布版本的标注。 */
-function marksUnreleased(line: string): boolean {
+export function marksUnreleased(line: string): boolean {
   const m = SINCE_RE.exec(line);
-  return m ? isUnreleased(m[1]) : false;
+  return m ? isUnreleasedFor(m[1], m[2]) : false;
 }
 
 /** 页首「整页都是新功能」那行标注的版本，没有则 null。
@@ -31,7 +40,9 @@ function marksUnreleased(line: string): boolean {
  *
  * 扫描止于第一个标题：再往下是小节的地盘，那里的标注只管它自己那一节。
  * 传进来的文本带不带 frontmatter 都行——两种调用方都有（源码 / 编译后的 processed）。 */
-export function pageSinceVersion(markdown: string): string | null {
+export function pageSince(
+  markdown: string,
+): { version: string; platform?: string } | null {
   const lines = markdown.split("\n");
   let inFrontmatter = lines[0]?.trim() === "---";
 
@@ -45,7 +56,7 @@ export function pageSinceVersion(markdown: string): string | null {
 
     if (HEADING_RE.test(trimmed)) return null;
     const m = PAGE_SINCE_RE.exec(trimmed);
-    if (m) return m[1];
+    if (m) return { version: m[1], platform: m[2] };
   }
 
   return null;
@@ -53,8 +64,8 @@ export function pageSinceVersion(markdown: string): string | null {
 
 /** 这一页是不是整页都还没发布。按 url 查请用 lib/source.ts 的 isUnreleasedPage。 */
 export function isUnreleasedPageText(markdown: string): boolean {
-  const version = pageSinceVersion(markdown);
-  return version ? isUnreleased(version) : false;
+  const since = pageSince(markdown);
+  return since ? isUnreleasedFor(since.version, since.platform) : false;
 }
 
 /**
