@@ -5,6 +5,16 @@
   "outputDirectory": "out",
   "redirects": [
     {
+      "source": "/docs/reference/android",
+      "destination": "/docs/android",
+      "statusCode": 301
+    },
+    {
+      "source": "/docs/reference/android/",
+      "destination": "/docs/android",
+      "statusCode": 301
+    },
+    {
       "source": "/docs/customize/candidate-comment",
       "destination": "/docs/settings/appearance/candidate-comment",
       "statusCode": 301

@@ -21,11 +21,8 @@
 // 已对外开放（预览版）：默认开启；构建环境变量 SHOW_ANDROID=0 可临时收回。
 export const androidPublic = process.env.SHOW_ANDROID !== "0";
 
-/** 安卓文档页的 url 前缀。今后升级成独立板块（content/docs/android/）也在这里。 */
-export const ANDROID_DOC_PREFIXES = [
-  "/docs/reference/android",
-  "/docs/android",
-] as const;
+/** 安卓文档页的 url 前缀：独立板块 content/docs/android/（侧栏根目录，见其 meta.json）。 */
+export const ANDROID_DOC_PREFIXES = ["/docs/android"] as const;
 
 /** 这个文档 url 是否属于安卓版文档。 */
 export function isAndroidDocUrl(url: string): boolean {

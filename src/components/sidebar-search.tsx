@@ -94,7 +94,44 @@ interface PanelPos {
   boxWidth: number;
 }
 
-export function SidebarBanner({ className, ...props }: { className?: string }) {
+/** 侧栏顶部的平台切换：电脑版与 Android 版是两棵独立的文档树（后者是 content/docs/android 根目录）。 */
+function PlatformSwitch({ pathname }: { pathname: string }) {
+  const android =
+    pathname === "/docs/android" || pathname.startsWith("/docs/android/");
+  const items = [
+    { href: "/docs", label: "电脑版", on: !android },
+    { href: "/docs/android", label: "Android 版", on: android },
+  ];
+  return (
+    <div className="grid grid-cols-2 rounded-lg bg-fd-secondary/60 p-0.5 text-xs font-medium">
+      {items.map((t) => (
+        <Link
+          key={t.href}
+          href={t.href}
+          aria-current={t.on ? "page" : undefined}
+          className={cn(
+            "rounded-md py-1 text-center transition-colors",
+            t.on
+              ? "bg-fd-background text-fd-foreground shadow-sm"
+              : "text-fd-muted-foreground hover:text-fd-foreground",
+          )}
+        >
+          {t.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+export function SidebarBanner({
+  className,
+  platforms,
+  ...props
+}: {
+  className?: string;
+  /** 安卓版对外开放时才显示平台切换 */
+  platforms?: boolean;
+}) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SortedResult[] | null>(null);
   const [active, setActive] = useState(0);
@@ -378,6 +415,7 @@ export function SidebarBanner({ className, ...props }: { className?: string }) {
       className={cn("flex flex-col gap-1.5 ps-4 pe-3 pt-3", className)}
       {...props}
     >
+      {platforms && <PlatformSwitch pathname={pathname} />}
       <div className="flex items-center gap-2">
         <div
           ref={boxRef}

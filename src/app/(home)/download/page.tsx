@@ -503,7 +503,7 @@ export default function DownloadPage() {
               <li>
                 详细说明见{" "}
                 <Link
-                  href="/docs/reference/android"
+                  href="/docs/android"
                   className="text-fd-primary hover:underline"
                 >
                   Android 版文档

@@ -68,7 +68,7 @@ fumadocs 拿标题文字生成 id，徽章会在末尾留下空白，得到 `#�
 安卓版还在预发布，页面与下载入口先备好但**默认不显示**。开关是构建环境变量 `SHOW_ANDROID=1`
 （EdgeOne 项目环境变量里设；本地 `SHOW_ANDROID=1 pnpm build`），逻辑集中在 `src/lib/android-gate.ts`：
 
-- 没开：`/docs/reference/android`（及 `/docs/android/**`）按整页未发布处理——侧栏、站点地图、搜索、
+- 没开：`/docs/android/**`按整页未发布处理——侧栏、站点地图、搜索、
   llms 全摘掉，页面 noindex 并裹进隐藏容器；下载页的安卓卡片挂 `data-unreleased`。`?preview=1` 都看得到。
 - 开了：以上隐藏全部解除，不用改任何内容。
 
