@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ExternalLinksInNewTab } from "@/components/external-links";
 import { PreviewBanner } from "@/components/preview-mode";
 import { Provider } from "@/components/provider";
 import { noticeBootstrap, previewBootstrap } from "@/lib/bootstrap";
@@ -35,6 +36,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex flex-col min-h-screen">
         <PreviewBanner />
+        <ExternalLinksInNewTab />
         <Provider>{children}</Provider>
       </body>
     </html>

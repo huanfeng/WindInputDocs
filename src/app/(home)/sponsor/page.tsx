@@ -100,17 +100,17 @@ const principles = [
 
 export default function SponsorPage() {
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-16">
+    <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-10">
       <div className="text-center">
-        <h1 className="text-4xl font-black tracking-tight">支持项目</h1>
-        <p className="mx-auto mt-4 max-w-2xl leading-relaxed text-fd-muted-foreground">
+        <h1 className="text-2xl font-bold tracking-tight">支持项目</h1>
+        <p className="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-fd-muted-foreground">
           清风输入法开源免费，没有广告和内购，靠业余时间维护。
           你的任何一种支持，都会让它走得更远。
         </p>
       </div>
 
       {/* 支持我们的方式 */}
-      <section className="mt-14">
+      <section className="mt-10">
         <h2 className="text-xl font-bold">支持我们的方式</h2>
         <p className="mt-2 text-sm text-fd-muted-foreground">
           除了赞助，下面这些同样能帮到项目，而且分量一点不轻。

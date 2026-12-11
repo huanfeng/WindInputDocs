@@ -16,7 +16,7 @@ import {
   resolveLinkItems,
 } from "fumadocs-ui/layouts/shared";
 import { ThemeSwitch } from "fumadocs-ui/layouts/shared/slots/theme-switch";
-import { ArrowUpRight, Menu, PanelLeft } from "lucide-react";
+import { ArrowUpRight, Heart, Menu, PanelLeft } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { type ComponentProps, useState } from "react";
@@ -44,7 +44,10 @@ function SiteNavbar({ variant }: { variant: "home" | "docs" }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const items = resolveLinkItems({ links: navLinks, githubUrl });
-  const mainItems = items.filter((item) => item.type !== "icon");
+  // 「支持项目」不进主导航，在右侧做成带心形的胶囊按钮，更醒目
+  const mainItems = items.filter(
+    (item) => item.type !== "icon" && !isSponsor(item),
+  );
   const iconItems = items.filter((item) => item.type === "icon");
   const isDocs = variant === "docs";
 
@@ -88,21 +91,23 @@ function SiteNavbar({ variant }: { variant: "home" | "docs" }) {
               {appName}
             </Link>
 
-            <nav className="flex shrink-0 items-center gap-6 ps-6 whitespace-nowrap max-lg:hidden">
+            <nav className="flex shrink-0 items-center gap-1 ps-5 whitespace-nowrap max-lg:hidden">
               {mainItems.map((item, i) => (
                 <NavbarLink
                   // biome-ignore lint/suspicious/noArrayIndexKey: 静态导航表，顺序固定
                   key={i}
                   item={item}
                   pathname={pathname}
+                  className={pillClass}
                 />
               ))}
             </nav>
 
             <div className="ms-auto flex min-w-0 items-center gap-2">
               <SiteNotice />
+              <SponsorButton pathname={pathname} className="max-md:hidden" />
               {/* 搜索只在文档页的侧栏顶部（components/sidebar-search.tsx）；
-                  主页、下载、更新记录没有可搜的内容，顶栏不放搜索 */}
+                  主页、下载、更新日志没有可搜的内容，顶栏不放搜索 */}
               <ThemeSwitch className="shrink-0 max-md:hidden" />
               {iconItems.map((item, i) => (
                 <NavbarLink
@@ -149,11 +154,15 @@ function SiteNavbar({ variant }: { variant: "home" | "docs" }) {
                     key={i}
                     item={item}
                     pathname={pathname}
-                    className="rounded-md p-2 hover:bg-fd-accent"
+                    className="rounded-md p-2 hover:bg-fd-accent data-[active=true]:bg-fd-primary/10 data-[active=true]:font-semibold"
                     onClick={() => setMenuOpen(false)}
                   />
                 ))}
                 <div className="mt-2 flex items-center gap-2 border-t pt-3">
+                  <SponsorButton
+                    pathname={pathname}
+                    onClick={() => setMenuOpen(false)}
+                  />
                   <ThemeSwitch />
                   {iconItems.map((item, i) => (
                     <NavbarLink
@@ -174,6 +183,41 @@ function SiteNavbar({ variant }: { variant: "home" | "docs" }) {
         </header>
       }
     />
+  );
+}
+
+/** 主导航项：圆角底色块，选中时浅主色底 + 加粗主色字。 */
+const pillClass =
+  "rounded-full px-3 py-1.5 hover:bg-fd-accent data-[active=true]:bg-fd-primary/10 data-[active=true]:font-semibold data-[active=true]:text-fd-primary";
+
+function isSponsor(item: LinkItemType): boolean {
+  return "url" in item && item.url === "/sponsor";
+}
+
+function SponsorButton({
+  pathname,
+  className,
+  onClick,
+}: {
+  pathname: string;
+  className?: string;
+  onClick?: () => void;
+}) {
+  const active = pathname === "/sponsor";
+  return (
+    <Link
+      href="/sponsor"
+      onClick={onClick}
+      data-active={active}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors hover:bg-fd-accent",
+        "data-[active=true]:border-fd-primary/40 data-[active=true]:bg-fd-primary/10 data-[active=true]:text-fd-primary",
+        className,
+      )}
+    >
+      <Heart className="size-3.5 fill-current text-rose-500" aria-hidden />
+      支持项目
+    </Link>
   );
 }
 
