@@ -2,6 +2,7 @@
 
 import { BookOpen, Download } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useState } from "react";
+import { ShotButtons, useShotMode } from "@/components/changelog-shot";
 import { type ChangelogPlatform, panelKey } from "@/lib/changelog-key";
 import { cn } from "@/lib/cn";
 import { readParams, writeParams } from "@/lib/url-state";
@@ -58,6 +59,7 @@ export function ChangelogBrowser({
   const [platform, setPlatform] = useState<ChangelogPlatform>(first.id);
   const [version, setVersion] = useState(first.versions[0]?.version ?? "");
   const [tab, setTab] = useState<Tab>("notes");
+  const shot = useShotMode();
 
   const current = platforms.find((p) => p.id === platform) ?? first;
   const entry =
@@ -223,6 +225,7 @@ export function ChangelogBrowser({
                     {/* 只有列表最上面那个测试版还能下载，更早的已被取代 */}
                     {v.beta && v.version === p.versions[0]?.version && (
                       <a
+                        data-shot-exclude=""
                         href={
                           p.id === "android"
                             ? "/download?platform=android&channel=beta"
@@ -234,10 +237,25 @@ export function ChangelogBrowser({
                         下载测试版
                       </a>
                     )}
+                    {shot && active && (
+                      <ShotButtons
+                        headingId={`h-${p.id}-${v.version}`}
+                        fileName={`${p.id === "android" ? "android" : "pc"}-v${v.version}.png`}
+                        className={
+                          v.beta && v.version === p.versions[0]?.version
+                            ? ""
+                            : "ms-auto"
+                        }
+                      />
+                    )}
                   </header>
 
                   {panel.guide && (
-                    <div role="tablist" className="mt-4 flex gap-1 border-b">
+                    <div
+                      role="tablist"
+                      data-shot-exclude=""
+                      className="mt-4 flex gap-1 border-b"
+                    >
                       {(["notes", "guide"] as const).map((t) => {
                         const on = active ? shownTab === t : t === "notes";
                         return (
@@ -267,11 +285,16 @@ export function ChangelogBrowser({
                     </div>
                   )}
 
-                  <div hidden={active && shownTab !== "notes"} className="mt-5">
+                  <div
+                    data-shot-notes=""
+                    hidden={active && shownTab !== "notes"}
+                    className="mt-5"
+                  >
                     {panel.notes}
                     {panel.guide && (
                       <button
                         type="button"
+                        data-shot-exclude=""
                         onClick={() => select(p.id, v.version, "guide")}
                         className="mt-6 inline-flex items-center gap-2 rounded-lg border bg-fd-card px-3.5 py-2 text-sm transition-colors hover:border-fd-primary/40 hover:bg-fd-primary/5"
                       >
@@ -285,6 +308,7 @@ export function ChangelogBrowser({
                   </div>
                   {panel.guide && (
                     <div
+                      data-shot-exclude=""
                       hidden={!active || shownTab !== "guide"}
                       className="mt-5"
                     >
