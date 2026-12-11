@@ -12,6 +12,7 @@
     "extensions",
     "import-export",
     "sync",
+    "device-link",
     "custom-edition",
     "compat",
     "config"

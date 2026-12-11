@@ -22,7 +22,7 @@ export const metadata: Metadata = {
  *   `app/src/main/java/com/windinput/ime/settings/PrivacySection.kt`）保持一致。
  * - 下载计数：WindInputSite 仓 `worker/src/download.ts`。
  */
-const effectiveDate = "2026 年 11 月 30 日";
+const effectiveDate = "2026 年 12 月 11 日";
 
 const notCollected = [
   "你输入的文字、候选与按键，不会被上传到任何地方",
@@ -196,6 +196,20 @@ const desktopNet: NetFeature[] = [
       </>
     ),
     off: "在「同步」页关闭「数据同步」开关，同步组件随即停止联网。",
+  },
+  {
+    title: "设备互联（局域网，启用后）",
+    when: "你在设置的「同步 → 设备互联」（安卓版在「同步与互联」）里打开了「设备互联」与「同步剪贴板」之后。默认为关闭，不启用就不会发出或接收任何局域网流量。",
+    sends: (
+      <>
+        内容只在你自己的局域网设备之间点对点传输，用同步密钥端到端加密，
+        <strong className="font-semibold text-fd-foreground">
+          不上传到任何服务器
+        </strong>
+        。为了发现同圈设备，设备会在局域网内广播，广播里只带由同步密钥派生的标签，不含剪贴板内容与同步密钥。密码管理器等标记为敏感的复制内容不会同步。收到的内容进入本机的剪贴板历史。
+      </>
+    ),
+    off: "在设置里关闭「设备互联」或「同步剪贴板」，设备随即停止收发。",
   },
   {
     title: "主题编辑器本机连接",
