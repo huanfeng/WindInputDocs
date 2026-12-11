@@ -24,7 +24,7 @@ export function DocsVersion({ android }: { android?: boolean }) {
     : `v${currentVersion}`;
   return (
     <Link
-      href={android ? "/download#android" : "/download"}
+      href={android ? "/download?platform=android" : "/download"}
       title={`本文档基于 ${label} 编写。功能持续变化，更早的版本可能没有文中描述的功能或选项——遇到对不上的地方，请先升级到最新版本。`}
       className="ms-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-foreground"
     >
