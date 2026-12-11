@@ -12,7 +12,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/": 1,
     "/docs": 0.9,
     "/download": 0.8,
-    "/whats-new": 0.6,
     "/changelog": 0.5,
     "/sponsor": 0.4,
     "/privacy": 0.3,
@@ -21,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "/",
     "/download",
-    "/whats-new",
     "/changelog",
     "/sponsor",
     "/privacy",

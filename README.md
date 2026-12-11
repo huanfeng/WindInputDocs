@@ -23,6 +23,7 @@ pnpm lint         # biome 检查
 | `content/docs/` | 全部文档页（MDX），`meta.json` 控制侧栏分组与顺序 |
 | `src/lib/shared.ts` | 站名、仓库地址等站点常量 |
 | `data/releases.json` | 版本号与更新记录数据（**自动同步，勿手工修改**） |
+| `data/releases-beta.json` | 当前测试版的更新说明，转正或撤回即删（同上，自动同步；可能不存在） |
 | `src/lib/releases.ts` | 上述数据的类型定义与派生量（`currentVersion`、下载直链） |
 | `src/lib/translations.ts` | fumadocs-ui 界面文案汉化表 |
 | `src/components/search.tsx` | 静态搜索客户端（子串匹配，词以空白分隔、全部命中才算） |

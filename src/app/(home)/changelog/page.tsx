@@ -1,109 +1,163 @@
-import { ArrowRight, Link2, Sparkles } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChangelogTabs } from "@/components/changelog-tabs";
+import {
+  ChangelogBrowser,
+  type ChangelogPlatformData,
+  type VersionPanel,
+} from "@/components/changelog-browser";
 import { ReleaseNotes } from "@/components/release-notes";
-import { SinceLinks } from "@/components/since-links";
-import { isFirstOfMinor, releases } from "@/lib/releases";
+import { FeatureLink } from "@/components/since-links";
+import { androidPublic } from "@/lib/android-gate";
+import { androidChangelog } from "@/lib/android-release";
+import { betaReleases } from "@/lib/beta-releases";
+import { panelKey } from "@/lib/changelog-key";
+import { isFirstOfMinor, type ReleaseEntry, releases } from "@/lib/releases";
+import { isPrerelease } from "@/lib/semver";
 import { releasesUrl } from "@/lib/shared";
-import { getSinceLinks } from "@/lib/since-index";
+import { areaRank, getSinceLinks, type SinceEntry } from "@/lib/since-index";
 
 export const metadata: Metadata = {
-  title: "更新记录",
-  description: "清风输入法各版本的更新内容",
+  title: "更新日志",
+  description: "清风输入法电脑版与 Android 版各版本的更新内容与新功能说明",
 };
 
-export default function ChangelogPage() {
+const androidReleasesUrl =
+  "https://github.com/huanfeng/WindInputAndroid/releases";
+
+/** 同一版本内按文档分区归拢：一次十几条平铺开，看不出哪些是同一块的设置。 */
+function groupByArea(entries: SinceEntry[]): Array<[string, SinceEntry[]]> {
+  const groups = new Map<string, SinceEntry[]>();
+  for (const entry of entries) {
+    const key = entry.area || "其他";
+    groups.set(key, [...(groups.get(key) ?? []), entry]);
+  }
+  // 按导航顺序排，各版本的分组顺序才一致
+  return [...groups].sort(([a], [b]) => areaRank(a) - areaRank(b));
+}
+
+function Notes({
+  entry,
+  fallbackUrl,
+}: {
+  entry: ReleaseEntry;
+  fallbackUrl: string;
+}) {
+  // 同步脚本在 Release 未填更新说明时也会写入版本条目，notes 可能为空
+  if (entry.notes.length === 0) {
+    return (
+      <p className="text-fd-muted-foreground">
+        本次发布未提供更新说明，详见{" "}
+        <a href={fallbackUrl} className="text-fd-primary hover:underline">
+          GitHub Releases
+        </a>
+        。
+      </p>
+    );
+  }
+  return <ReleaseNotes notes={entry.notes} />;
+}
+
+/** 新功能指南：文档里 `<Since>` 标到这一版的小节，按分区列出（原 /whats-new 的内容）。 */
+function Guide({ entries }: { entries: SinceEntry[] }) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-6 py-16">
-      <h1 className="text-4xl font-black tracking-tight">更新记录</h1>
-      <p className="mt-3 text-fd-muted-foreground">
-        更早的版本变更请见{" "}
+    <div>
+      <p className="text-sm text-fd-muted-foreground">
+        这一版新增的功能，点进去就是它的设置说明。
+      </p>
+      <div className="mt-4 flex flex-col gap-4">
+        {groupByArea(entries).map(([area, items]) => (
+          <div key={area}>
+            <p className="text-xs font-medium text-fd-muted-foreground">
+              {area}
+            </p>
+            <ul className="mt-1.5 flex flex-wrap gap-2">
+              {items.map((entry) => (
+                <li key={entry.url}>
+                  <FeatureLink entry={entry} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function ChangelogPage() {
+  const panels: Record<string, VersionPanel> = {};
+
+  // 电脑版：测试版（比正式版新的）在上，正式版历史在下。
+  // 新功能指南只挂在每个 minor 的首发版上：补丁版只是修它，挂两处会重复列一遍。
+  // 测试版不挂——它的功能文档还按未发布处理（藏起来），列出来也点不开。
+  const desktop: ChangelogPlatformData = {
+    id: "desktop",
+    label: "电脑版",
+    versions: [...betaReleases, ...releases].map((r) => {
+      const beta = isPrerelease(r.version);
+      const guide =
+        !beta && isFirstOfMinor(r.version) ? getSinceLinks(r.version) : [];
+      panels[panelKey("desktop", r.version)] = {
+        notes: (
+          <Notes entry={r} fallbackUrl={`${releasesUrl}/tag/v${r.version}`} />
+        ),
+        guide: guide.length > 0 ? <Guide entries={guide} /> : null,
+      };
+      return {
+        version: r.version,
+        date: r.date,
+        beta,
+        guideCount: guide.length,
+      };
+    }),
+  };
+
+  const android: ChangelogPlatformData = {
+    id: "android",
+    label: "Android 版",
+    versions: androidChangelog().map((r) => {
+      panels[panelKey("android", r.version)] = {
+        notes: (
+          <Notes
+            entry={r}
+            fallbackUrl={`${androidReleasesUrl}/tag/v${r.version}`}
+          />
+        ),
+        guide: null,
+      };
+      return {
+        version: r.version,
+        date: r.date,
+        // 0.5.x 不带后缀但按预览版发布（channel: preview），同样归测试版
+        beta: isPrerelease(r.version) || r.channel === "preview",
+        guideCount: 0,
+      };
+    }),
+  };
+
+  // 安卓对外开关关闭时不给平台页签（lib/android-gate.ts）
+  const platforms = [
+    desktop,
+    ...(androidPublic && android.versions.length > 0 ? [android] : []),
+  ];
+
+  return (
+    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-10">
+      <h1 className="text-center text-2xl font-bold tracking-tight">
+        更新日志
+      </h1>
+      <p className="mt-2 text-center text-sm text-fd-muted-foreground">
+        每个版本改了什么、新功能去哪设置。安装包见{" "}
+        <Link href="/download" className="text-fd-primary hover:underline">
+          下载页
+        </Link>
+        ；更早的版本见{" "}
         <a href={releasesUrl} className="text-fd-primary hover:underline">
           GitHub Releases
         </a>
         。
       </p>
-      <ChangelogTabs current="desktop" />
-
-      {/* 看更新记录的人多半是刚升级完、想知道新功能怎么开——本页每个版本块底部
-          都挂着相关文档，但要滚很久才看得到，这里先给一个纵览全部版本的入口 */}
-      <Link
-        href="/whats-new"
-        className="mt-5 inline-flex items-center gap-2 rounded-lg border bg-fd-card px-4 py-2.5 text-sm transition-colors hover:border-fd-primary/40 hover:bg-fd-primary/5"
-      >
-        <Sparkles className="size-4 text-fd-primary" aria-hidden />
-        <span className="font-medium">想知道新功能怎么配？</span>
-        <span className="text-fd-muted-foreground">
-          按版本查看新功能与配置说明
-        </span>
-        <ArrowRight className="size-3.5 text-fd-muted-foreground" aria-hidden />
-      </Link>
-
-      <div className="mt-10 flex flex-col">
-        {releases.map((r) => {
-          // 版本号里的点在 id 属性中合法，浏览器原生 hash 跳转不受影响；只是若日后要用
-          // JS 查询，得走 getElementById——querySelector 会把 `.` 当成类选择器。
-          const anchor = `v${r.version}`;
-
-          return (
-            <section
-              key={r.version}
-              className="relative border-l pb-10 pl-6 last:pb-0"
-            >
-              <span
-                className="absolute -left-[5px] top-1.5 size-2.5 rounded-full bg-fd-primary"
-                aria-hidden
-              />
-              <div className="flex flex-wrap items-baseline gap-3">
-                {/* scroll-mt 给固定顶栏留位，否则锚点跳转会把版本号顶到栏后面 */}
-                <h2
-                  id={anchor}
-                  className="scroll-mt-24 font-mono text-xl font-bold"
-                >
-                  <a
-                    href={`#${anchor}`}
-                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-fd-primary"
-                    title={`v${r.version} 的直达链接`}
-                  >
-                    v{r.version}
-                    <Link2
-                      className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100"
-                      aria-hidden
-                    />
-                  </a>
-                </h2>
-                {r.date && (
-                  <time className="text-sm text-fd-muted-foreground">
-                    {r.date}
-                  </time>
-                )}
-              </div>
-              {/* 同步脚本在 Release 未填更新说明时也会写入版本条目（下载页的直链
-                  只依赖版本号），因此 notes 可能为空 */}
-              {r.notes.length > 0 ? (
-                <div className="mt-3">
-                  <ReleaseNotes notes={r.notes} />
-                </div>
-              ) : (
-                <p className="mt-3 text-fd-muted-foreground">
-                  本次发布未提供更新说明，详见{" "}
-                  <a
-                    href={releasesUrl}
-                    className="text-fd-primary hover:underline"
-                  >
-                    GitHub Releases
-                  </a>
-                  。
-                </p>
-              )}
-              {isFirstOfMinor(r.version) && (
-                <SinceLinks entries={getSinceLinks(r.version)} />
-              )}
-            </section>
-          );
-        })}
-      </div>
+      <ChangelogBrowser platforms={platforms} panels={panels} />
     </main>
   );
 }
