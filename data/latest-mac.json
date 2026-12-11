@@ -6,5 +6,14 @@
   "sha256": "d15270d2a513e3457eddb1e97557b5f08106d5a64b6516f75b7d7e21448c3ffc",
   "size": 63139410,
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
-  "publishedAt": "2026-12-04T06:03:35Z"
+  "publishedAt": "2026-12-04T06:03:35Z",
+  "beta": {
+    "version": "0.137.0-beta.1",
+    "tag": "v0.137.0-beta.1",
+    "pkgUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.1-macOS.pkg",
+    "sha256": "b6d3bf5e0f77596834c8518812cddd2171fae418a8f8bae1157dd9867dc33c78",
+    "size": 65104091,
+    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.1-Release.md",
+    "publishedAt": "2026-12-11T05:58:26Z"
+  }
 }
