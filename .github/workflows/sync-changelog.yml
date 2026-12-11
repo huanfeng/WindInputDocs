@@ -2,8 +2,8 @@ name: Sync Changelog from Release
 
 # 主仓 WindInput 发布 Release 时通过 repository_dispatch 触发，
 # 从 Release body 的 user-facing 标记块提取更新说明写入 data/releases.json。
-# 测试版（版本号带后缀）同样走 changelog-updated：只写 data/latest*.json 的 beta 子对象，
-# 不动 releases.json。测试版撤回时 client_payload 带 withdraw_beta: true，此时 Release
+# 测试版（版本号带后缀）同样走 changelog-updated：只写 data/latest*.json 的 beta 子对象
+# 与 data/releases-beta.json（测试版更新说明），不动 releases.json。测试版撤回时 client_payload 带 withdraw_beta: true，此时 Release
 # 可能已删除或转草稿，不再拉取，只按 tag 清掉 beta。
 # schedule 是兜底：跨仓 dispatch 事件偶发丢失时，第二天定时任务会补上。
 
@@ -95,7 +95,7 @@ jobs:
             自动从 GitHub Release 提取用户向更新说明，写入 `data/releases.json`。
 
             该文件同时驱动 `/changelog` 更新记录页与 `/download` 下载直链版本号。
-            测试版只改 `data/latest*.json` 的 `beta` 子对象；撤回测试版时清除对应 `beta`。
+            测试版只改 `data/latest*.json` 的 `beta` 子对象与 `data/releases-beta.json`；撤回测试版时一并清除。
           labels: documentation
 
       - name: Enable auto-merge (rebase)

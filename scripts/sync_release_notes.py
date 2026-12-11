@@ -6,13 +6,15 @@
     python3 scripts/sync_release_notes.py --withdraw-beta <tag>
 
 --withdraw-beta：测试版撤回时调用，不读 Release（它的包可能已删、Release 可能已不可取），
-只把 beta 正是 <tag> 的 data/latest*.json 里的 `beta` 清掉（有无开头的 v 都认）。
+只把 beta 正是 <tag> 的 data/latest*.json 里的 `beta` 清掉（有无开头的 v 都认），
+data/releases-beta.json 里同版本的更新说明一并删掉。
 
 <release.json> 是 `gh api repos/huanfeng/WindInput/releases/...` 的原始输出。
 
 约定：
-- 预发布（版本号带 `-`）只写三份 data/latest*.json 的 `beta` 子对象，不碰 releases.json、
-  顶层字段与安卓数据；正式版发布时按「beta.version <= 正式版」清掉已转正的 beta。
+- 预发布（版本号带 `-`）只写三份 data/latest*.json 的 `beta` 子对象与 data/releases-beta.json
+  （测试版更新说明），不碰 releases.json、顶层字段与安卓数据；正式版发布时按
+  「beta.version <= 正式版」清掉已转正的 beta 与它们的更新说明。
 - Release body 中用 `<!-- user-facing:start -->` / `<!-- user-facing:end -->`
   包裹面向用户的更新说明（主仓侧的既有约定，本脚本不改变它）。
 - 标记块是 Markdown。站点的 notes 是字符串数组：标题行保留 `#` 前缀（前端渲染成
@@ -56,6 +58,11 @@ LATEST_MAC_JSON = os.path.join(DATA_DIR, "latest-mac.json")
 # 两个架构各一个 .deb，放在 `debs` 下按架构给出（键名与 exeUrl / pkgUrl 都不同，串档会在
 # 客户端解析阶段被拒）。下载页据此决定要不要给出 Linux 入口；两个架构缺一个就不写。
 LATEST_LINUX_JSON = os.path.join(DATA_DIR, "latest-linux.json")
+
+# 测试版的更新说明（新到旧），更新日志页据此列出测试版条目。只收比最新正式版新的测试版，
+# 转正或撤回即删。不并进 latest.json 的 beta：那份清单原样发给全体客户端检查更新，
+# 塞几十行说明只会让每次检查多下载一截；一个周期里也可能连发几个测试版，列表更合适。
+RELEASES_BETA_JSON = os.path.join(DATA_DIR, "releases-beta.json")
 LINUX_ARCHES = ("amd64", "arm64")
 # rpm（试验性）按 rpm 自己的架构名给出，放在 `rpms` 下。不是硬依赖：缺了不写这个键，
 # deb 照常发；已有的 `rpms` 也会随这次组装一并刷新（见 build_latest_linux）。
@@ -103,14 +110,10 @@ def main():
     # 判据与主仓各关卡一致：版本号带 `-` 即预发布。
     if is_prerelease(version):
         sync_beta(release, version)
+        upsert_beta_notes(release, version)
         return
 
-    raw_date = release.get("published_at", "")
-    date = (
-        datetime.fromisoformat(raw_date.replace("Z", "+00:00")).strftime("%Y-%m-%d")
-        if raw_date
-        else None
-    )
+    date = release_date(release)
 
     # 更新说明可能缺失（Release 未填标记块，或占位文本未替换），此时仍要写入版本
     # 条目：下载页的直链只依赖 version，不该被"更新日志写没写"卡住。
@@ -131,6 +134,7 @@ def main():
     print(f"{'已更新' if changed else '无变化'}：v{version}（{len(written['notes'])} 条）")
 
     sync_latest(release, version)
+    prune_beta_notes()
 
 
 def sync_latest(release: dict, version: str) -> None:
@@ -156,6 +160,77 @@ def sync_latest(release: dict, version: str) -> None:
         write_latest(release, version, path, asset_name, url_key)
     write_latest_linux(release, version)
     reconcile_beta(version)
+
+
+def release_date(release: dict) -> str | None:
+    raw = release.get("published_at", "")
+    if not raw:
+        return None
+    return datetime.fromisoformat(raw.replace("Z", "+00:00")).strftime("%Y-%m-%d")
+
+
+def _newest_stable() -> str | None:
+    if not os.path.exists(RELEASES_JSON):
+        return None
+    releases = _read_json(RELEASES_JSON)
+    return releases[0].get("version") if releases else None
+
+
+def _write_beta_notes(entries: list) -> None:
+    entries.sort(key=lambda e: semver_key(e.get("version", "0")), reverse=True)
+    _write_json(RELEASES_BETA_JSON, entries)
+
+
+def upsert_beta_notes(release: dict, version: str) -> None:
+    """测试版的更新说明写进 data/releases-beta.json，解析方式同正式版。
+
+    不比最新正式版新的测试版不收（已转正的旧 tag 被补同步时会走到这里）。
+    空说明不覆盖已有的非空说明，同 upsert 的取舍。
+    """
+    stable = _newest_stable()
+    if stable and semver_key(version) <= semver_key(stable):
+        print(f"v{version} 不比正式版 v{stable} 新，不写测试版更新说明。")
+        return
+    body = release.get("body") or ""
+    section = extract_user_section(body)
+    notes = to_notes(section) if section else []
+    if not notes and marker_block_broken(body):
+        report_malformed(version)
+
+    entry = {"version": version}
+    date = release_date(release)
+    if date:
+        entry["date"] = date
+    entry["notes"] = notes
+
+    entries = _read_json(RELEASES_BETA_JSON) if os.path.exists(RELEASES_BETA_JSON) else []
+    existing = next((e for e in entries if e.get("version") == version), None)
+    if existing and not notes and existing.get("notes"):
+        entry["notes"] = existing["notes"]
+    if existing == entry:
+        print(f"{os.path.basename(RELEASES_BETA_JSON)} 无变化。")
+        return
+    entries = [e for e in entries if e.get("version") != version] + [entry]
+    _write_beta_notes(entries)
+    print(f"已更新测试版更新说明：v{version}（{len(entry['notes'])} 条）")
+
+
+def prune_beta_notes() -> None:
+    """正式版发布后：删掉不比最新正式版新的测试版说明（已转正，或是更早周期的残留）。"""
+    stable = _newest_stable()
+    if not stable or not os.path.exists(RELEASES_BETA_JSON):
+        return
+    entries = _read_json(RELEASES_BETA_JSON)
+    kept = []
+    for e in entries:
+        try:
+            if semver_key(e.get("version", "")) > semver_key(stable):
+                kept.append(e)
+        except (ValueError, AttributeError):
+            pass  # 解析不了的条目留着只会排错位置
+    if len(kept) != len(entries):
+        _write_beta_notes(kept)
+        print(f"已清除 {len(entries) - len(kept)} 条已转正的测试版更新说明（v{stable} 已发布）。")
 
 
 def semver_key(v: str) -> tuple:
@@ -310,6 +385,12 @@ def withdraw_beta(tag: str) -> None:
             del data["beta"]
             _write_json(path, data)
             print(f"已撤回 {os.path.basename(path)} 的 beta {tag}。")
+    if os.path.exists(RELEASES_BETA_JSON):
+        entries = _read_json(RELEASES_BETA_JSON)
+        kept = [e for e in entries if e.get("version") != want]
+        if len(kept) != len(entries):
+            _write_beta_notes(kept)
+            print(f"已撤回测试版更新说明 {tag}。")
 
 
 def deb_name(version: str, arch: str) -> str:
@@ -569,10 +650,9 @@ def to_notes(section: str) -> list[str]:
             if line:
                 notes.append(line)
             continue
-        # 列表项：去掉任意层级的项目符号（层级被拍平）
-        line = re.sub(r"^[-*+]\s+", "", line)
-        # 引用：去掉 > 前缀
-        line = re.sub(r"^>\s*", "", line)
+        # 列表项与引用：去掉项目符号与 > 前缀，层级被拍平。两者可叠用（测试版说明开头的
+        # 提示框写成 `> - **升级前先备份**…`），所以反复剥到不剩为止。
+        line = re.sub(r"^(?:[-*+]\s+|>\s*)+", "", line)
         line = strip_inline(line)
         if line:
             notes.append(line)

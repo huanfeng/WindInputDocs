@@ -52,10 +52,12 @@ class _Base(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.saved = {k: getattr(s, k) for k in
-                      ("DATA_DIR", "RELEASES_JSON", "LATEST_JSON", "LATEST_MAC_JSON", "LATEST_LINUX_JSON")}
+                      ("DATA_DIR", "RELEASES_JSON", "RELEASES_BETA_JSON",
+                       "LATEST_JSON", "LATEST_MAC_JSON", "LATEST_LINUX_JSON")}
         self.addCleanup(lambda: [setattr(s, k, v) for k, v in self.saved.items()])
         s.DATA_DIR = str(self.tmp)
         s.RELEASES_JSON = str(self.tmp / "releases.json")
+        s.RELEASES_BETA_JSON = str(self.tmp / "releases-beta.json")
         s.LATEST_JSON = str(self.tmp / "latest.json")
         s.LATEST_MAC_JSON = str(self.tmp / "latest-mac.json")
         s.LATEST_LINUX_JSON = str(self.tmp / "latest-linux.json")
@@ -261,6 +263,129 @@ class WithdrawTest(_Base):
         snap = self.files()
         s.withdraw_beta("v" + BETA_V)
         self.assertEqual(self.files(), snap)
+
+
+BETA_BODY = """前言
+<!-- user-facing:start -->
+## ⚠️ 测试版提示
+
+> **这是测试版**
+> - **升级前先备份**：先备份
+> - 已知问题：暂无
+
+## ✨ 新功能
+- 增加 `设备互联`（[文档](https://example.com)）
+
+## 🐛 问题修复
+- 修正某问题
+<!-- user-facing:end -->
+尾巴
+"""
+
+
+def _beta_release(version, body=BETA_BODY):
+    rel = _release(version)
+    rel["body"] = body
+    rel["published_at"] = "2026-12-11T05:58:26Z"
+    return rel
+
+
+class BetaNotesTest(_Base):
+    def test_prerelease_writes_beta_notes(self):
+        s.upsert_beta_notes(_beta_release(BETA_V), BETA_V)
+        entries = self.load("releases-beta.json")
+        self.assertEqual(len(entries), 1)
+        e = entries[0]
+        self.assertEqual(e["version"], BETA_V)
+        self.assertEqual(e["date"], "2026-12-11")
+        self.assertEqual(e["notes"], [
+            "## ⚠️ 测试版提示",
+            "这是测试版",
+            "升级前先备份：先备份",
+            "已知问题：暂无",
+            "## ✨ 新功能",
+            "增加 设备互联（文档）",
+            "## 🐛 问题修复",
+            "修正某问题",
+        ])
+
+    def test_cli_prerelease_writes_manifest_beta_and_notes(self):
+        rel = self.tmp / "rel.json"
+        rel.write_text(json.dumps(_beta_release(BETA_V), ensure_ascii=False), encoding="utf-8")
+        before = (self.tmp / "releases.json").read_bytes()
+        argv = sys.argv
+        sys.argv = ["x", str(rel)]
+        try:
+            s.main()
+        finally:
+            sys.argv = argv
+        self.assertEqual(self.load("latest.json")["beta"]["version"], BETA_V)
+        self.assertNotIn("notes", self.load("latest.json")["beta"])
+        self.assertEqual(self.load("releases-beta.json")[0]["version"], BETA_V)
+        self.assertEqual((self.tmp / "releases.json").read_bytes(), before)
+
+    def test_multiple_betas_sorted_newest_first(self):
+        for v in ("0.136.0-beta.2", "0.136.0-beta.10", "0.136.0-beta.3"):
+            s.upsert_beta_notes(_beta_release(v), v)
+        self.assertEqual([e["version"] for e in self.load("releases-beta.json")],
+                         ["0.136.0-beta.10", "0.136.0-beta.3", "0.136.0-beta.2"])
+
+    def test_idempotent(self):
+        s.upsert_beta_notes(_beta_release(BETA_V), BETA_V)
+        snap = self.files()
+        s.upsert_beta_notes(_beta_release(BETA_V), BETA_V)
+        self.assertEqual(self.files(), snap)
+
+    def test_empty_notes_do_not_overwrite(self):
+        s.upsert_beta_notes(_beta_release(BETA_V), BETA_V)
+        s.upsert_beta_notes(_beta_release(BETA_V, body=""), BETA_V)
+        self.assertTrue(self.load("releases-beta.json")[0]["notes"])
+
+    def test_not_newer_than_stable_is_skipped(self):
+        s.upsert_beta_notes(_beta_release("0.135.0-beta.1"), "0.135.0-beta.1")
+        self.assertFalse((self.tmp / "releases-beta.json").exists())
+
+    def test_stable_release_prunes_promoted_betas(self):
+        for v in ("0.136.0-beta.2", "0.137.0-beta.1"):
+            s.upsert_beta_notes(_beta_release(v), v)
+        (self.tmp / "releases.json").write_text(
+            json.dumps([{"version": "0.136.0", "notes": []}, {"version": STABLE_V, "notes": []}]),
+            encoding="utf-8")
+        s.prune_beta_notes()
+        self.assertEqual([e["version"] for e in self.load("releases-beta.json")], ["0.137.0-beta.1"])
+
+    def test_cli_stable_release_prunes(self):
+        s.upsert_beta_notes(_beta_release(BETA_V), BETA_V)
+        rel = self.tmp / "rel.json"
+        stable = _release("0.136.0")
+        stable["body"] = "<!-- user-facing:start -->\n- 正式版\n<!-- user-facing:end -->"
+        rel.write_text(json.dumps(stable, ensure_ascii=False), encoding="utf-8")
+        argv = sys.argv
+        sys.argv = ["x", str(rel)]
+        try:
+            s.main()
+        finally:
+            sys.argv = argv
+        self.assertEqual(self.load("releases-beta.json"), [])
+        self.assertEqual(self.load("releases.json")[0]["version"], "0.136.0")
+
+    def test_withdraw_removes_beta_notes(self):
+        for v in ("0.136.0-beta.1", BETA_V):
+            s.upsert_beta_notes(_beta_release(v), v)
+        s.withdraw_beta("v" + BETA_V)
+        self.assertEqual([e["version"] for e in self.load("releases-beta.json")], ["0.136.0-beta.1"])
+
+    def test_withdraw_without_notes_file_is_noop(self):
+        s.withdraw_beta("v" + BETA_V)
+        self.assertFalse((self.tmp / "releases-beta.json").exists())
+
+
+class ToNotesTest(unittest.TestCase):
+    def test_quote_and_list_markers_stripped_together(self):
+        self.assertEqual(s.to_notes("> - **a**\n- > b\n> c\n- d"), ["a", "b", "c", "d"])
+
+    def test_bold_at_line_start_kept(self):
+        self.assertEqual(s.to_notes("**粗体**开头"), ["粗体开头"])
 
 
 class CliTest(unittest.TestCase):
