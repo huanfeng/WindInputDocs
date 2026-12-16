@@ -40,6 +40,7 @@ start /wait wind_input schema rebuild
 | `ui` <Since v="0.121" /> | **需要** |
 | `ime` <Since v="0.132" /> | **需要** |
 | `system` <Since v="0.121" /> | 不需要（但要管理员权限） |
+| `path` <Since v="0.137" /> | **不需要**，纯本地 |
 | `help` / `--version` | 不需要 |
 
 需要在线的命令在服务未运行时会明确报错并退出。这是有意的：这些操作会写入用户数据或方案覆盖层，离线直写会与运行中的实例冲突。
@@ -323,6 +324,39 @@ dev 变体（`wind_input_dev.exe`）自动指向 `WindInputDev` 对应目录。�
 
 差异的来由：命令行参数由 shell 直接传给程序，不经短语解析；而短语字符串里 `\` 是转义引导符，且 `${YC}` 这类模板变量也用同样写法，不能把不认识的名字当错误吞掉。
 
+### 查询实际路径：path <Since v="0.137" /> [#path]
+
+外部程序或脚本需要知道这几个目录具体在哪时，用 `path` 子命令取值。它打印的就是上面三个变量在本机展开后的结果（便携模式、自定义数据目录、dev 变体都已算进去），纯本地执行，不需要服务在线。
+
+```bat
+wind_input path                :: 全部，每行「变量名=路径」
+wind_input path USER_DATA      :: 只打印这一个路径，适合脚本取值
+wind_input path --json         :: JSON 对象
+```
+
+```text
+APP_DIR=C:\Program Files\WindInput
+USER_DATA=C:\Users\<用户名>\AppData\Roaming\WindInput
+LOCAL_DATA=C:\Users\<用户名>\AppData\Local\WindInput
+```
+
+变量名不区分大小写，**不带** `${}`。名字写错退出码 `2`；目录无法定位时该项不输出、报错并返回 `1`（`--json` 下该项为 `null`，退出码仍为 `0`）。
+
+在脚本里取值：
+
+```bat
+:: 批处理
+for /f "delims=" %%i in ('wind_input path USER_DATA') do set "WIND_USER_DATA=%%i"
+```
+
+```powershell
+# PowerShell：经 wind_cli.bat 调用，或给 wind_input.exe 接上管道
+$userData = & wind_cli.bat path USER_DATA
+$appDir   = (& wind_input.exe path APP_DIR | Out-String).Trim()
+```
+
+其他程序直接启动 `wind_input.exe path …` 并读取标准输出即可。PowerShell 里写成 `$x = & wind_input.exe path APP_DIR`（不接管道）会拿到空值：`wind_input.exe` 是窗口程序，这种写法下 PowerShell 不等它结束、也不接它的输出，所以要用上面两种写法之一。
+
 ## restart
 
 重启输入法服务，**不接受任何参数**。
@@ -339,7 +373,7 @@ wind_input restart
 
 成功提示统一以 `✓` 开头，警告以 `⚠` 开头。
 
-**JSON 输出**出现在这几处：`schema get <方案id>`（不带键时输出格式化 JSON）、`schema get` 命中数组或对象时、`config get` / `config describe` 的非字符串值（紧凑 JSON）。字符串值一律去掉引号裸输出。`config export` 输出的是 **TOML**。
+**JSON 输出**出现在这几处：`path --json`、`schema get <方案id>`（不带键时输出格式化 JSON）、`schema get` 命中数组或对象时、`config get` / `config describe` 的非字符串值（紧凑 JSON）。字符串值一律去掉引号裸输出。`config export` 输出的是 **TOML**。
 
 **退出码**：
 
