@@ -277,7 +277,7 @@ def _beta_valid(entry: dict) -> bool:
     if "exeUrl" in entry or "pkgUrl" in entry:
         if not (sha_ok(entry.get("sha256")) and size_ok(entry.get("size"))):
             return False
-    for key in ("exes", "debs", "rpms"):
+    for key in ("exes", "debs", "rpms", "storeDebs"):
         for e in entry.get(key, {}).values():
             if not (sha_ok(e.get("sha256")) and size_ok(e.get("size"))):
                 return False
@@ -403,6 +403,11 @@ def rpm_name(version: str, arch: str) -> str:
     return f"WindInput-{version}-linux-{arch}.rpm"
 
 
+def store_deb_name(version: str, arch: str) -> str:
+    """deepin / UOS 商店包文件名。口径与主仓 linux-build.yml / release-published.yml 一致。"""
+    return f"WindInput-{version}-linux-store-{arch}.deb"
+
+
 def _pkg_entry(asset: dict, name: str) -> dict:
     digest = asset.get("digest") or ""
     return {
@@ -431,6 +436,15 @@ def build_latest_linux(release: dict, version: str) -> dict | None:
             rpms = {}
             break
         rpms[arch] = _pkg_entry(asset, name)
+    # 商店包（只有正式版才有）两个架构都在才给 storeDebs，缺一个整组不写；商店版设置程序只取它。
+    store_debs = {}
+    for arch in LINUX_ARCHES:
+        name = store_deb_name(version, arch)
+        asset = assets.get(name)
+        if asset is None:
+            store_debs = {}
+            break
+        store_debs[arch] = _pkg_entry(asset, name)
     latest = {
         "version": version,
         "tag": release.get("tag_name") or f"v{version}",
@@ -439,6 +453,8 @@ def build_latest_linux(release: dict, version: str) -> dict | None:
     }
     if rpms:
         latest["rpms"] = rpms
+    if store_debs:
+        latest["storeDebs"] = store_debs
     latest["releaseNotesUrl"] = f"{DL_BASE}/WindInput-{version}-Release.md"
     latest["publishedAt"] = release.get("published_at", "")
     return latest

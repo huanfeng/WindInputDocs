@@ -26,7 +26,7 @@ def _asset(name, sha=SHA, size=1000):
     return {"name": name, "size": size, "digest": f"sha256:{sha}"}
 
 
-def _release(version, *, win=True, arm=True, mac=True, linux=True, rpm=True, prerelease=None):
+def _release(version, *, win=True, arm=True, mac=True, linux=True, rpm=True, store=False, prerelease=None):
     names = []
     if win:
         names.append(s.setup_name(version))
@@ -38,6 +38,8 @@ def _release(version, *, win=True, arm=True, mac=True, linux=True, rpm=True, pre
         names += [s.deb_name(version, a) for a in s.LINUX_ARCHES]
         if rpm:
             names += [s.rpm_name(version, a) for a in s.RPM_ARCHES]
+        if store:
+            names += [s.store_deb_name(version, a) for a in s.LINUX_ARCHES]
     return {
         "tag_name": "v" + version,
         "prerelease": "-" in version if prerelease is None else prerelease,
@@ -168,6 +170,27 @@ class SyncBetaTest(_Base):
         e = s.build_beta_entry(_release(BETA_V), BETA_V, s.setup_name(BETA_V), "exeUrl")
         self.assertNotIn("channel", e)
         self.assertIsNone(s.build_beta_entry(_release(BETA_V, win=False), BETA_V, s.setup_name(BETA_V), "exeUrl"))
+
+
+class StoreDebsTest(unittest.TestCase):
+    """商店包（storeDebs）只在两个架构都在时才写；缺任一个整组不写，不影响 debs。"""
+
+    def test_store_debs_written_when_both_arches_present(self):
+        lin = s.build_latest_linux(_release("0.137.0", store=True), "0.137.0")
+        self.assertEqual(set(lin["storeDebs"]), {"amd64", "arm64"})
+        self.assertTrue(lin["storeDebs"]["arm64"]["url"].endswith("WindInput-0.137.0-linux-store-arm64.deb"))
+        self.assertEqual(set(lin["debs"]), {"amd64", "arm64"})
+
+    def test_store_debs_absent_without_store_assets(self):
+        lin = s.build_latest_linux(_release("0.137.0"), "0.137.0")
+        self.assertNotIn("storeDebs", lin)
+
+    def test_store_debs_dropped_when_one_arch_missing(self):
+        rel = _release("0.137.0", store=True)
+        rel["assets"] = [a for a in rel["assets"] if a["name"] != s.store_deb_name("0.137.0", "arm64")]
+        lin = s.build_latest_linux(rel, "0.137.0")
+        self.assertNotIn("storeDebs", lin)
+        self.assertIn("debs", lin)
 
 
 class ReconcileTest(_Base):
