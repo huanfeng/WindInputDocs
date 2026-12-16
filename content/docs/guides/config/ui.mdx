@@ -186,7 +186,7 @@ grid_categories = ["all", "single", "phrase", "rare"]  # 分类标签
 
 分类标签只在当前候选里**有这一类**时才出现：拼音 `yi` 下没有词组，「词组」就不显示；检索范围是默认的「智能」档时，同一个编码有常用字就会把生僻字滤掉，「生僻」通常只在「全部字符」档下出现。切到某个分类时，若筛出来的候选不够两屏、而输入法还有更多候选没取，会先往后多取一些再显示。
 
-Tab / Shift+Tab 只在 Tab 没被另作他用时切分类：在[会话按键](/docs/settings/keys)里把 Tab 绑成了别的动作，或把它设成整句切换键时，Tab 照旧执行那个动作，分类请用鼠标点。
+Tab / Shift+Tab 只在 Tab 没被另作他用时切分类：在[会话按键](/docs/settings/keys)里把 Tab 绑成了别的动作，或把它设成整句切换键时，Tab 照旧执行那个动作。这时可以在 `keys.session_actions` 里给别的键绑 `grid_category_next` / `grid_category_prev` <Since v="0.137" />（见[会话态按键功能表](/docs/guides/config/keys#session-actions)），或者用鼠标点。
 
 ## 候选窗——编码显示（ui.candidate）
 
