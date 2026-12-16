@@ -211,6 +211,25 @@ syllable_separator = "'"        # 拼音音节之间显示的分隔符，可留�
 全屏，轻则闪黑、重则崩溃。这种场合下本项**自动按 `app_inline` 走**，把编码写回应用的组合区，
 否则编码两条出口全断，一个字都看不见。设置里选的值不变，只是在这些宿主里按内嵌呈现。
 
+## 嵌入高亮候选在光标处（ui.candidate.inline_highlight） <Since v="0.137" /> [#inline-highlight]
+
+```toml
+[ui.candidate.inline_highlight]
+enabled = false        # 总开关
+content = "candidate"  # 显示内容
+timing = "always"      # 显示时机
+association = true     # 联想态也嵌入
+```
+
+| 键 | 类型 | 可选值 | 默认 | 说明 |
+| --- | --- | --- | --- | --- |
+| `enabled` | 布尔 | — | `false` | 把当前高亮候选显示在应用光标处的组合区里，按空格上屏的就是它。只是预览，不改上屏行为，也不改 `preedit_display`（编码在哪仍按它显示） |
+| `content` | 枚举 | `candidate` / `code_candidate` | `"candidate"` | `candidate`：组合区只放高亮候选（`preedit_display = "app_inline"` 时编码因此看不到）；`code_candidate`：编码后接高亮候选，编码显示在候选窗里的模式也照样把编码放进组合区 |
+| `timing` | 枚举 | `always` / `hidden` / `code_in_window` | `"always"` | `always` 总是；`hidden` 仅候选窗隐藏时（`hide_window` 或快捷键临时隐藏）；`code_in_window` 非嵌入编码模式：编码显示在候选窗里（`candidate_top` / `candidate_inline`）且候选窗没隐藏时 |
+| `association` | 布尔 | — | `true` | 联想态也把高亮的联想词放进组合区。设置页不提供 |
+
+没有候选（空码）时组合区照旧显示编码；右键菜单、快捷加词窗口打开时不嵌入。
+
 ## 候选窗——上翻行为（ui.candidate）
 
 候选窗被顶到光标上方时的两个**正交**开关，可单独或叠加。
