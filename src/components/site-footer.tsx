@@ -2,7 +2,7 @@ import Link from "next/link";
 import { FriendLinks } from "@/components/friend-links";
 
 /**
- * 页脚。一行放两样东西：左边友情链接，右边隐私政策入口与 ICP 备案号。
+ * 页脚。一行放两样东西：左边友情链接，右边隐私政策与用户服务协议入口与 ICP 备案号。
  *
  * 合成一行而不是各占一条：两者都是「正文结束之后的落款」，各自拉一条横线会把
  * 页面末尾切成两截细条，视觉上比它们本身的分量重得多。
@@ -25,6 +25,12 @@ export function SiteFooter() {
             className="text-xs text-fd-muted-foreground transition-colors hover:text-fd-primary"
           >
             隐私政策
+          </Link>
+          <Link
+            href="/terms"
+            className="text-xs text-fd-muted-foreground transition-colors hover:text-fd-primary"
+          >
+            用户服务协议
           </Link>
           <a
             href="https://beian.miit.gov.cn/"
