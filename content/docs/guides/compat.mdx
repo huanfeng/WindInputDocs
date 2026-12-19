@@ -158,7 +158,7 @@ caret_use_top = true
 | `auto_spacing` <Since v="0.131" /> | 布尔 | 不写 = 跟随全局 | 写 `false` 关闭本应用的[中英文 / 中数自动加空格](/docs/guides/config/input#spacing)。给自带空格处理的软件用（Markdown 编辑器的排版插件、终端、代码编辑器），免得叠出双空格。英文词的 `commit_space` 不受影响 |
 | `caret_offset_x` / `caret_offset_y` | 整数（dp） | `0` | 光标坐标的**系统性偏移**校正，正 = 右 / 下。单位是 dp 不是物理像素，同一份数值在不同缩放的屏幕上观感一致 |
 | `ignore_host_ime_switch` <Since v="0.132" /> | 布尔 | 不写 = 跟随全局 | 忽略本应用自己切换中英的请求（切中文、切英文都算），见[下文](#ignore-host-ime-switch)。旧名 `ignore_host_ime_close`（0.121）仍然认 |
-| `candidate_position_mode` <Since v="0.121" /> | 枚举 | 不写 = 跟随全局 | 本应用的候选窗定位方式：`follow_caret` / `fixed`，见[下文](#per-app-candidate-position) |
+| `candidate_position_mode` <Since v="0.121" /> | 枚举 | 不写 = 跟随全局 | 本应用的候选窗定位方式：`follow_caret` / `fixed` / `follow_toolbar`（<Since v="0.137" />），见[下文](#per-app-candidate-position) |
 | `candidate_x` / `candidate_y` <Since v="0.121" /> | 整数（物理像素） | `0` | `fixed` 时本应用的候选窗位置。每个应用各记一份，`(0,0)` = 尚未设定 |
 | `composition_start_pair_guard` <Since v="0.121" /> | 布尔 | 不写 = 继承默认值 | 把「组合起点降级帧 + 紧随的 selection 帧」识别为同一次采样，避免把「组合起点 → 当前插入点」的跨度当成锚点错误。只给已实测存在该交替序列的宿主开（QQNT / VS Code / 飞书已内置） |
 | `pin_anchor_when_start_drifts` <Since v="0.121" /> | 布尔 | `false` | 宿主报的组合起点跟着插入点漂移时，把候选窗锚点钉在首帧起点，见[下文](#pin-anchor) |
@@ -314,6 +314,8 @@ candidate_y = 1200
 ```
 
 坐标每个应用各记一份，互不影响；`(0, 0)` 表示尚未设定，首次显示落在屏幕默认位置，拖动一次即记住。定位方式在[功能主菜单 → 应用独立配置](/docs/settings/menu#app-config)里选，坐标不进菜单——拖候选窗就是设置动作本身。
+
+也可以写 `follow_toolbar` <Since v="0.137" />：这个应用里候选窗贴在工具栏旁边（规则见[跟随工具栏](/docs/settings/appearance#follow-toolbar)），不用坐标。
 
 ## 应用独立的方案 <Since v="0.123" /> [#app-schema]
 

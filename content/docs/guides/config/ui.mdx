@@ -271,7 +271,7 @@ custom_y = 0                    # 固定模式内容左上 Y（拖动落盘）
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
 | --- | --- | --- | --- | --- |
-| `position_mode` | 枚举 | `follow_caret` / `fixed` | `"follow_caret"` | 候选窗定位方式：`follow_caret` = 跟随光标（默认）；`fixed` = 固定屏幕坐标，不再随光标移动、也不再上翻（`flip` / `swap_when_above` 随之失效） |
+| `position_mode` | 枚举 | `follow_caret` / `fixed` / `follow_toolbar` | `"follow_caret"` | 候选窗定位方式：`follow_caret` = 跟随光标（默认）；`fixed` = 固定屏幕坐标，不再随光标移动、也不再上翻（`flip` / `swap_when_above` 随之失效）；`follow_toolbar` <Since v="0.137" /> = 贴在工具栏旁边，按两者可见的边对齐、不留间距，工具栏关掉或被隐藏时跟随光标，规则见[跟随工具栏](/docs/settings/appearance#follow-toolbar)（macOS 没有悬浮工具栏，等同跟随光标） |
 | `offset_x` / `offset_y` | 整数 | −400 ~ 400 | `0` | 跟随光标时在主题自带定位之上的**用户微调**（dp），与主题的 `position_offset` 相加。X 正值向右；Y 正值恒为「远离光标」——候选窗在下方时向下推、翻到上方时向上推。固定位置与拖动不受影响 |
 | `shadow` | 枚举 | `follow` / `off` | `"follow"` | 主题阴影覆盖。`off` 时不画阴影，候选窗与内容等大，阴影带来的定位补偿随之归零；主题自带的位置偏移仍保留。用于个别应用里透明边引起的兼容问题。仅 Windows（macOS 用系统原生阴影） |
 | `custom_x` | 整数 | — | `0` | 固定模式下内容左上屏幕 X（不含阴影扩边） |
