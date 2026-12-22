@@ -202,9 +202,9 @@ wind_input phrase reset-system
 
 | 命令 | 选项 |
 | --- | --- |
-| `backup create <文件.zip>` | `--stats`（含统计）、`--state`（含界面状态） |
+| `backup create <文件.zip>` | `--stats`（含统计）、`--state`（含界面状态）、`--sync`（含同步配置） <Since v="0.137" /> |
 | `backup inspect <文件.zip>` | —— |
-| `backup restore <文件.zip>` | `--replace`（缺省为合并）、`--sections a,b,...` |
+| `backup restore <文件.zip>` | `--replace`（缺省为合并）、`--sections a,b,...`、`--sync`（还原同步配置） <Since v="0.137" /> |
 
 可还原的域：`config`、`dict`、`temp`、`freq`、`shadow`、`phrase`、`common_chars`、`charset`、`completion` <Since v="0.122" />、`schemas`、`themes`、`state`、`stats`。
 
@@ -215,6 +215,8 @@ wind_input backup create D:\bak\wind.zip --stats --state
 wind_input backup inspect D:\bak\wind.zip
 wind_input backup restore D:\bak\wind.zip --replace --sections config,phrase
 ```
+
+`--sync` 带上或还原[数据同步](/docs/settings/sync)的配置，含存储密码与同步密钥。口令用环境变量 `WIND_BACKUP_PASSPHRASE` 给出（至少 8 位），不设则不加密。不写 `--sync` 时，备份包里的同步配置不会被还原。
 
 `inspect` 会打印备份类型、创建时间、平台、版本与条目清单。`restore` 报告已还原项数，有冲突时提示「M 项已存在跳过；用 `--replace` 覆盖」。
 
