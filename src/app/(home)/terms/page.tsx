@@ -51,8 +51,8 @@ export default function TermsPage() {
         清风输入法是
         <strong className="font-semibold">开源、免费</strong>
         的软件，源代码以开源许可证授权。安装、复制或使用它，即表示你接受本页条款。通过{" "}
-        <code className="font-mono">--silent</code>{" "}
-        等静默方式（含 winget）安装，同样视为接受本页条款。如果你不同意，请不要安装或使用。
+        <code className="font-mono">--silent</code> 等静默方式（含
+        winget）安装，同样视为接受本页条款。如果你不同意，请不要安装或使用。
       </p>
 
       <section className="mt-14">
@@ -160,9 +160,7 @@ export default function TermsPage() {
             升级时若有文件被正在运行的程序占用，安装程序会安排在重启后清理，并以退出码
             3010 提示需要重启。
           </li>
-          <li>
-            卸载时可选择是否同时删除用户词库与配置数据；删除后无法恢复。
-          </li>
+          <li>卸载时可选择是否同时删除用户词库与配置数据；删除后无法恢复。</li>
         </ul>
       </section>
 

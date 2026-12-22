@@ -203,18 +203,29 @@ function PlatformExtra({
   );
 }
 
-/** Windows 命令行一键安装。目前只有自有 Scoop 桶；winget 审核通过后在这里加一组。 */
+/** Windows 命令行一键安装：winget 官方仓库与自有 Scoop 桶。 */
 function WindowsCliInstall() {
   return (
     <>
       <h3 className="font-semibold">Windows 命令行一键安装</h3>
       <p className="mt-1 text-sm text-fd-muted-foreground">
+        用系统自带的
+        winget，在终端里执行下面一行即可。装的是正式版，会弹出一次管理员授权；之后用{" "}
+        {code("winget upgrade WindInput.WindInput")} 升级。
+      </p>
+      <div className="mt-3 flex flex-col gap-2">
+        <CopyCommand command="winget install WindInput.WindInput" />
+      </div>
+      <p className="mt-2 text-xs text-fd-muted-foreground">
+        新版本要等 winget
+        官方仓库审核合并后才能装到，可能比本页的下载晚一段时间。
+      </p>
+      <p className="mt-4 text-sm text-fd-muted-foreground">
         已装{" "}
         <a href="https://scoop.sh" {...newTab} className={linkClass}>
           Scoop
         </a>{" "}
-        的话，在 PowerShell
-        里执行下面两行即可。装的是最新正式版，会弹出一次管理员授权；之后用{" "}
+        的话，也可以在 PowerShell 里执行下面两行，之后用{" "}
         {code("scoop update windinput-np")} 升级。
       </p>
       <div className="mt-3 flex flex-col gap-2">
@@ -222,6 +233,7 @@ function WindowsCliInstall() {
         <CopyCommand command="scoop install huanfeng/windinput-np" />
       </div>
       <p className="mt-2 text-xs text-fd-muted-foreground">
+        {code("winget uninstall WindInput.WindInput")} 或{" "}
         {code("scoop uninstall windinput-np")}{" "}
         卸载时保留用户词库与设置；输入法要向系统注册，所以是系统级安装，不是便携版。
       </p>
