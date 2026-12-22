@@ -594,6 +594,7 @@ cohelp = $CC("{default(help(clip()), "复制一个函数名再查")}", type(help
 | `proc.shell(cmdline, cwd?)` | 执行 shell 命令，`cwd` 见下 |
 | `key.tap(combo)` / `key.seq(...combos)` | 单次按键 / 按键序列 |
 | `key.hold(combo)` / `key.release(combo)` | 按下 / 抬起（须成对使用） |
+| `key.sleep(ms)` <Since v="0.137" /> | 等待若干毫秒再执行后面的动作，单次最多 5000。用在目标程序或热键工具（如 AutoHotkey 的双击判定）来不及处理前一个键时，写法如 `key.tap("Home"), key.sleep(300), key.seq("Enter", "Up")` |
 | `key.type(text)` | Unicode 直输，绕过键盘布局（走 SendInput，非 TSF）。文本里的换行与制表符会发成回车 / Tab **按键** <Since v="0.118" /> |
 | `clip.copy(s)` / `clip.paste()` | 写入剪贴板 / 模拟 Ctrl+V |
 | `dict.add(s)` / `dict.add(s, code)` | 加词到用户库（不给 `code` 就按当前方案的取码规则推导） |
