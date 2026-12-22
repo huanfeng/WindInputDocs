@@ -73,10 +73,33 @@ hide = ["key:input.temp_english.*", "feature:wizard"]
 | `themes\<名>\`、`opencc\*.octrie` | 按名逐文件覆盖，同名的用你的，没放的用默认的 |
 | `compat.toml` | 按进程名条目合并 |
 | `pinyin_map.txt`、`system.*.toml`、`schemas\common_chars.txt` | **整表替换**：放了就完全替代内置那份 |
+| `phrases\<id>.phrases.toml` <Since v="0.137" /> | 系统短语按组分文件，**逐文件覆盖**：同名的用你的，没有的 id 就是新增一组，见[系统短语](#phrases) |
 
 <Callout type="info" title="config.toml 只写差异键">
 机制上你可以整份复制默认 `config.toml` 再改几处，但**别这么做**。与默认值相同的键现在看不出区别，可将来主程序调整那个默认值时，你这份旧值会把新默认顶住——本该跟着升级改善的行为，在你的用户那里被冻结了。差异越小，跨版本存活率越高。
 </Callout>
+
+### 随包预置短语 <Since v="0.137" /> [#phrases]
+
+内置的系统短语按用途分成几组，一组一个文件，放在 `data\phrases\` 下：`datetime`（日期时间）、`datetime-zz`、`symbols`（特殊符号）、`commands`（命令）、`mobile`（手机常用）。定制层同样放在 `data_custom\phrases\`：
+
+```toml
+# data_custom\phrases\huma.phrases.toml
+name = "虎码常用"            # 显示名，不写就用文件名
+enabled = true              # 默认是否启用，不写就是启用
+off_schemas = ["pinyin"]    # 默认不生效的方案 id，可不写
+
+[[phrases]]
+code = "hmgw"
+text = "https://example.com"
+weight = 1000
+```
+
+- **加一组**：换一个内置没有的文件名。
+- **改一组**：放同名文件，整个文件替代内置那组，不逐条合并。
+- **默认关掉一组**：没有对应的 `hide`。把内置那个文件复制过来，在开头加一行 `enabled = false`；用户仍能在词库窗里打开它。
+- **旧的 `system.phrases.toml` 仍然有效**，语义不变：它在场就替代全部系统短语。此时内置的和你 `phrases\` 里的各组**都不再读取**，两种写法只能选一种。
+- 用户自己的短语、[短语分库](/docs/settings/dict/phrases#phrase-libs)与各组的开关只存在用户目录，不能随定制包预置，用户改过的开关也不会被你的包盖掉。
 
 ### 删：写进 hide [#hide]
 
@@ -161,6 +184,7 @@ wind_input config check --custom D:\build\data_custom --data D:\build\data
 - **配置键**——已经被移除或从来不存在的键、类型不符、值超出合法范围、把一整段写成了标量
 - **真加载一遍**——按运行时同样的方式把你的定制层加载一次，光看配置表看不出来的坏值（映射表里的值、越界的整数）在这里现形
 - **引用面**——hide 掉的 id 是否还被别处引用着、hide 的目标在盘上是否真的存在
+- **系统短语** <Since v="0.137" />——短语文件写坏、被 `system.phrases.toml` 遮住、放了只在用户目录有效的文件、`off_schemas` 指向不存在的方案
 - **几个不会报错的静默陷阱**——见下
 
 退出码：`0` 没问题、`1` 查出了错误、`2` 命令用法不对。警告不影响退出码，可以直接接进打包脚本。
