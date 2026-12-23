@@ -152,6 +152,7 @@ caret_use_top = true
 | `first_show_mode` | 枚举 | 不写 = 跟随全局 | 候选窗首显策略，见[下文](#候选窗首显策略) |
 | `initial_mode` | 枚举 | 不写 = 不干预 | 进入该应用时的初始中英状态：`english` / `chinese` |
 | `initial_punct` | 枚举 | 不写 = 不干预 | 进入该应用时的初始中英标点，取值同上 |
+| `initial_timing` <Since v="0.137" /> | 枚举 | 不写 = `every_entry` | 上面两项什么时候套用：`every_entry` 每次切换到该应用时；`first_entry` 仅该应用启动后首次，见[下文](#initial-timing) |
 | `host_render` | 布尔 | `false` | 开启宿主渲染模式（加入白名单），见[下文](#host-render) |
 | `auto_pair` | 布尔 | 不写 = 跟随全局 | 本应用是否启用[符号自动配对](/docs/guides/config/input)。给表格类宿主（Excel / WPS 表格）用：它们在「输入态」下把方向键解释成「确认单元格并移动」，配对后光标退不回两个符号之间 |
 | `smart_method` | 枚举 | 不写 = 跟随全局 | 本应用的[智能符号](/docs/guides/config/input)替换方案：`delete_replace` / `hold_composition`。终端类宿主（Tabby）用后者——它全程不做删改 |
@@ -261,7 +262,7 @@ initial_mode = "english"
 最快的设置方式是**不改文件**：在目标应用里打开[功能主菜单 → 应用独立配置](/docs/settings/menu#app-config)，选「初始输入模式 → 英文」。选「跟随全局」即清除该维度的规则。
 
 <Callout type="warn" title="这是「初始值」而不是「锁定」">
-- 每次焦点**从别的应用**切进来时套用一次。停留在该应用期间可以随时手动切换中英文，同一应用内换输入框（例如搜索框与结果列表之间）**不会**重新套用
+- 默认每次焦点**从别的应用**切进来时套用一次（可以改成[仅启动后首次](#initial-timing)）。停留在该应用期间可以随时手动切换中英文，同一应用内换输入框（例如搜索框与结果列表之间）**不会**重新套用
 - 焦点**离开**规则应用后，下一个应用会重新按全局规则决定自己的状态。在默认配置下（`state_scope = "global"` 且 `remember_last_state = false`），这意味着它回到[默认状态](/docs/settings/input#默认状态)里配的初始值，而**不是**它自己上次的状态
 - 想让每个应用各自精确记住上次状态，把「[中英状态作用域](/docs/settings/input#中英状态作用域)」设成「按应用独立」。两者可叠加：规则决定初始值，记忆负责其余应用
 - 没有配置任何 `initial_*` 规则的两个应用之间切换，输入状态一律保持不变
@@ -270,6 +271,23 @@ initial_mode = "english"
 <Callout type="info" title="initial_punct 压过 follow_mode">
 显式写的 `initial_punct` 优先于 `config.toml` 里 [`input.punct.follow_mode`](/docs/settings/keys#中英文切换) 的推导——否则你配了它却恰好开着「标点随中英文切换」时会完全无效且没有任何痕迹。
 </Callout>
+
+### 只在启动后首次套用 <Since v="0.137" /> [#initial-timing]
+
+想让某个应用「打开时是英文，之后我切成什么就一直是什么」，加一行 `initial_timing = "first_entry"`：
+
+```toml
+[[apps]]
+process = "Code.exe"
+initial_mode = "english"
+initial_timing = "first_entry"
+```
+
+- 应用启动后第一次切进来时套用初始值；之后你手动切换的中英文、中英标点会记住，离开再回来仍是你切换后的状态
+- 应用**关闭再打开**后重新套用初始值。重启输入法服务、修改该应用的初始值，也会重新套用
+- 只影响规则里写了的那几项：只写 `initial_mode` 时，中英标点仍按全局规则走
+- 设置界面里是[应用兼容窗口](/docs/settings/compat)中该应用的「初始状态套用时机」
+- Linux 上无法得知应用是否重新启动过，首次套用后会一直记到输入法服务重启
 
 ## 忽略软件切换中英 <Since v="0.132" /> [#ignore-host-ime-switch]
 

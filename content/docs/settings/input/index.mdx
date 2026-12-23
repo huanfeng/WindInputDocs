@@ -103,6 +103,8 @@ import { Since } from "@/components/since";
 
 <Callout type="info" title="与右键菜单「应用独立配置」的关系">
 这一项管的是「每个应用各自记住上次状态」；[功能主菜单](/docs/settings/menu#app-config)的「初始输入模式」管的是「切进这个应用时**强制**切到某个状态」。两者同时配置时规则优先：配了「初始输入模式」的应用每次切进来都套用规则，不再记忆上次状态。
+
+- 想让规则只在应用启动后首次套用、之后保留手动切换的状态，见[初始状态套用时机](/docs/guides/compat#initial-timing) <Since v="0.137" />
 </Callout>
 
 ## 生僻字模式 [#rare-char]
