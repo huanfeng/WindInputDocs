@@ -434,6 +434,8 @@ max_phrase_len = 0
 | `max_phrase_len` | 整数 | ≥ 0 | `0` | 词组长度上限：字数**大于**此值的词组不参与筛选（`0` = 不限，单字恒参与）。长词组靠首字前缀容易大量残留，设 4 左右可挡掉 |
 | `direct` <Since v="0.124" /> | 布尔 | — | `false` | [直接辅助码](/docs/settings/schema/pinyin#aux-code-direct)：不按触发键，任一音节后 1～2 位自动当该字辅码（连续辅助码）。**仅双拼**（全拼写了不生效、日志告警一次），且需 `enabled` 也开着。方案可在 `[engine.aux_code]` 里写同名键单独开关 |
 | `continuous` <Since v="0.134" /> | 布尔 | — | `true` | 直接辅助码的[风格](/docs/settings/schema/pinyin#aux-code-continuous)：`true` 连续（辅码可打在任一音节后，适合长句），`false` 串尾（只在整串末尾敲 1～2 位，词组任一字命中，适合单次打词组）。只在 `direct` 生效时起作用；方案可写同名键单独设置 |
+| `direct_max_len` <Since v="0.137" /> | 整数 | `1` / `2` | `2` | 直接辅助码每个字[最多敲几位](/docs/settings/schema/pinyin#aux-code-direct-max-len)。只在 `direct` 生效时起作用，不限制按触发键的筛选；方案可写同名键单独设置 |
+| `any_position` <Since v="0.137" /> | 布尔 | — | `false` | 按触发键筛选时，词组是否[任意位置匹配](/docs/settings/schema/pinyin#aux-code-any-position)。`false` = 从第一个字起逐字对；方案可写同名键单独设置 |
 
 开了总开关还要有**触发键**，两张表都能绑，取决于键的种类：
 
