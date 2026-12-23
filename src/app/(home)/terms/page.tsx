@@ -8,7 +8,7 @@ import { contactEmail } from "@/lib/sponsor";
 export const metadata: Metadata = {
   title: "用户服务协议",
   description:
-    "清风输入法是开源免费软件。本页说明安装与使用清风输入法时适用的条款：许可证、免责声明、名称与标识、数据与隐私。安装程序的「用户服务协议」即指本页。",
+    "清风输入法是开源免费软件。本页说明安装与使用清风输入法时适用的条款：许可证、免责声明、名称与标识、数据与隐私、主题与方案市场。安装程序的「用户服务协议」即指本页。",
 };
 
 /**
@@ -20,9 +20,11 @@ export const metadata: Metadata = {
  *   刻意不在本页写死具体许可证版本与各组件清单：词库可能调整，安卓 / iOS 等
  *   其他平台也可能采用不同的开源协议，具体以各仓库的 LICENSE / NOTICE 为准。
  * - 数据与联网：同目录 `privacy/page.tsx`。
+ * - 主题与方案市场：市场站的规则页 https://market.windinput.com/rules
+ *   （windinput-cloud 仓）。上架是否审核、争议如何处理以那一页为准，规则改动时同步核对。
  * 本页只做归纳与指引，不得与上述文件相冲突；冲突时以上述文件为准。
  */
-const effectiveDate = "2026 年 12 月 19 日";
+const effectiveDate = "2026 年 12 月 23 日";
 
 function SectionTitle({ id, children }: { id: string; children: ReactNode }) {
   return (
@@ -165,7 +167,43 @@ export default function TermsPage() {
       </section>
 
       <section className="mt-14">
-        <SectionTitle id="changes">7. 条款变更与联系</SectionTitle>
+        <SectionTitle id="market">7. 主题与方案市场</SectionTitle>
+        <p className={body}>
+          <a
+            href="https://market.windinput.com"
+            className={link}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            清风市场
+          </a>
+          里的主题与方案由用户上传，权利归各自的作者，使用时请遵守作品标明的授权方式。
+        </p>
+        <ul className={list}>
+          <li>
+            市场只提供存储与分发，不审核作品的版权，也不对作品的权利归属作保证。
+          </li>
+          <li>上传者应确保自己有权发布，并如实标明授权方式与作品来源。</li>
+          <li>
+            作品有争议时，我们会视情况要求补充署名、转为仅作者自己可见或下架。
+          </li>
+        </ul>
+        <p className={body}>
+          发布要求、举报与申诉办法见{" "}
+          <a
+            href="https://market.windinput.com/rules"
+            className={link}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            市场规则
+          </a>
+          。
+        </p>
+      </section>
+
+      <section className="mt-14">
+        <SectionTitle id="changes">8. 条款变更与联系</SectionTitle>
         <p className={body}>
           条款变化时，我们会更新本页并修改上方的生效日期。本页源码与修改历史在文档站仓库中公开。
         </p>
