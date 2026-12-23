@@ -8,12 +8,12 @@
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
   "publishedAt": "2026-12-04T06:03:35Z",
   "beta": {
-    "version": "0.137.0-beta.1",
-    "tag": "v0.137.0-beta.1",
-    "pkgUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.1-macOS.pkg",
-    "sha256": "b6d3bf5e0f77596834c8518812cddd2171fae418a8f8bae1157dd9867dc33c78",
-    "size": 65104091,
-    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.1-Release.md",
-    "publishedAt": "2026-12-11T05:58:26Z"
+    "version": "0.137.0-beta.2",
+    "tag": "v0.137.0-beta.2",
+    "pkgUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.2-macOS.pkg",
+    "sha256": "c3009304599af4e433fe012b158c5fcba36cf104c3e63e225d129022643f3080",
+    "size": 66607105,
+    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.2-Release.md",
+    "publishedAt": "2026-12-23T00:56:44Z"
   }
 }

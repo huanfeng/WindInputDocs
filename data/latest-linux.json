@@ -29,33 +29,33 @@
   "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
   "publishedAt": "2026-12-04T06:03:35Z",
   "beta": {
-    "version": "0.137.0-beta.1",
-    "tag": "v0.137.0-beta.1",
+    "version": "0.137.0-beta.2",
+    "tag": "v0.137.0-beta.2",
     "debs": {
       "amd64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.1-linux-amd64.deb",
-        "sha256": "2af3c39ac5eb3f07f2a8981280313d4ee72229c717bd263354dece6d59acae7c",
-        "size": 34910780
+        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.2-linux-amd64.deb",
+        "sha256": "681cf11fbf8da46f13018ebbddafa588df75282888da18638d61a13202826b7a",
+        "size": 35529192
       },
       "arm64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.1-linux-arm64.deb",
-        "sha256": "476f142509f4c28f0fdef86d305cf341e11ec85086ee31cef5ff4df988995fe1",
-        "size": 33850208
+        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.2-linux-arm64.deb",
+        "sha256": "2a102cf2359d4cdc7c5e9150364bfb1f4667ee6fc806bc23eff946a80938e6dc",
+        "size": 34490870
       }
     },
     "rpms": {
       "x86_64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.1-linux-x86_64.rpm",
-        "sha256": "5ea0d0c598e35b0c0d6be6f5d4facdc8a3a6d85e2b9debc85c3640fd0b5f9335",
-        "size": 32239909
+        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.2-linux-x86_64.rpm",
+        "sha256": "d5e09d9d63579a9ffe21221ebdf460f881c47dbfc86cf6a6f4f0bb6f534b6634",
+        "size": 32825369
       },
       "aarch64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.1-linux-aarch64.rpm",
-        "sha256": "be6afda2e7f1437a0862adeab112eea1648453fceb5b8d863967b5f74579ba8c",
-        "size": 30185405
+        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.2-linux-aarch64.rpm",
+        "sha256": "18ab076962c99753d4ccf3313a7a56a2b9680360042499e558b694625b056096",
+        "size": 30717321
       }
     },
-    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.1-Release.md",
-    "publishedAt": "2026-12-11T05:58:26Z"
+    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.2-Release.md",
+    "publishedAt": "2026-12-23T00:56:44Z"
   }
 }
