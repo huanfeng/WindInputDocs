@@ -167,6 +167,7 @@ caret_use_top = true
 | `launch_by_service` <Since v="0.133" /> | 布尔 | 不写 = false | 打开设置、加词编辑这类启动外部程序的操作改由输入法服务直接执行，不再交给当前软件。开始菜单、便笺等软件会忽略转发来的启动请求（表现为 Ctrl+Enter 加词窗口消失、开始菜单里打不开设置），默认已对它们开启。代价：窗口偶尔停在后台 |
 | `schema` <Since v="0.123" /> | 字符串 | 不写 = 跟随全局 | 本应用使用的输入方案：方案 ID 表示固定用它，`"@remember"` 表示记住本应用上次用的方案，见[下文](#app-schema) |
 | `password_force_english` <Since v="0.123" /> | 布尔 | 不写 = 跟随全局 | 本应用的密码框是否强制英文，覆盖全局的 `input.password_force_english`，见[下文](#password-force-english) |
+| `status_display_mode` <Since v="0.137" /> | 枚举 | 不写 = 跟随全局 | 本应用的状态气泡显示一会儿就消失（`temp`）还是一直显示（`always`），覆盖全局的 `ui.status.display_mode`。规则写了它时，右键气泡「常驻显示」改的是这条规则。全局关闭了状态提示时不起作用 |
 | `status_position_mode` <Since v="0.123" /> | 枚举 | 不写 = 跟随全局 | 本应用的状态气泡定位方式，取值同全局 [`ui.status.position_mode`](/docs/guides/config/ui#status-anchor)，见[下文](#status-position) |
 | `status_x` / `status_y` <Since v="0.123" /> | 整数（物理像素） | `0` | `status_position_mode = "fixed"` 时本应用的气泡位置。拖动气泡自动记录，`(0,0)` = 尚未设定 |
 | `composition_placeholder` <Since v="0.125" /> | 枚举 | 不写 = `space` | 编码不显示在程序里时，输入区里临时放的占位字符：`space`（空格）/ `zwsp`（零宽空格）/ `blank`（盲文空白），见[下文](#composition-placeholder) |

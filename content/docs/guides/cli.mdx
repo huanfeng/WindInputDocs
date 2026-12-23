@@ -27,6 +27,16 @@ start /wait wind_input schema rebuild
 ```
 </Callout>
 
+### macOS <Since v="0.137" /> [#macos]
+
+macOS 上命令行就是服务程序本身，没有放进 `PATH`。可以在 `~/.zshrc` 里加一个别名：
+
+```bash
+alias wind_input='"$HOME/Library/Application Support/WindInput/service/清风输入法服务"'
+```
+
+重新打开终端后，下文的 `wind_input …` 命令都能照用（`wind_cli.bat` 只有 Windows 有）。命令会等执行完再返回，不需要重定向。
+
 ## 在线与离线
 
 部分子命令需要输入法服务正在运行（走进程间通信），部分可直接操作文件：
