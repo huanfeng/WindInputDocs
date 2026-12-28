@@ -572,6 +572,21 @@ tone = false
 | `n_before_g` | `false` | ng 打成 nag / neg / nig / nog |
 | `ai_ia` | `false` | 与简拼冲突的一类：`qai` / `xai` → `qia` / `xia`、`nu` → `un`、`na` / `ne` / `ni` → `an` / `en` / `in` |
 
+### 邻键纠错（input.correction.proximity） <Since v="0.137" /> [#correction-proximity]
+
+按到相邻键、少按或多按一个键时，也按纠正后的拼写出候选。整段只在 `input.correction.enabled` 开着时有效，其余各项又只在本段 `enabled` 开着时有效。效果与例子见[邻键纠错](/docs/settings/input/correction#proximity)。
+
+| 键 | 类型 | 可选值 | 默认 | 说明 |
+| --- | --- | --- | --- | --- |
+| `enabled` | 布尔 | — | `false` | 总开关。移动端不看这一项，看 `[mobile.correction]` 的 `proximity`（默认 `true`） |
+| `strength` | 字符串 | `conservative` / `standard` / `aggressive` | `"standard"` | 强度：保守 / 标准 / 积极。越积极纠得越多，也越可能改动简拼的候选 |
+| `slips` | 布尔 | — | `true` | 全拼少按或多按一个键时也纠；双拼纠一对键按反了先后的情况 |
+| `codetable` | 布尔 | — | `false` | 码表方案打出空码时，把其中一键换成相邻的键再查。混输方案不适用 |
+| `adaptive` | 布尔 | — | `true` | 只对触屏有效：按你在每个键上的习惯落点修正判断。只在本机保存每个键的平均偏移，不含输入内容 |
+| `keypad` | 布尔 | — | `false` | 只对触屏有效：九宫格也按落点纠错 |
+
+### 正确拼音提示（input.correction.hint） [#correction-hint]
+
 **`[input.correction.hint]`**：正确拼音提示，候选正文里内嵌正确全拼（「苹(ping)果」），上屏不受影响。
 
 | 键 | 类型 | 可选值 | 默认 | 说明 |
