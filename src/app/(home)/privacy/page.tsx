@@ -8,7 +8,7 @@ import { contactEmail } from "@/lib/sponsor";
 export const metadata: Metadata = {
   title: "隐私政策",
   description:
-    "清风输入法不收集、不上传你输入的内容。输入法本身不联网；电脑版只有设置程序与可选的同步组件在你同意或启用后才联网，安卓版只在你点「检查更新」或启用数据同步后才联网；数据同步默认关闭，同步内容端到端加密，只有同步密钥能解开。本页逐项说明每一处联网与本地数据。",
+    "清风输入法不收集、不上传你输入的内容。输入法本身不联网；电脑版只有设置程序与可选的同步组件在你同意或启用后才联网，安卓版只在你点「检查更新」或启用同步后才联网，鸿蒙版只在你启用数据同步或设备互联后才联网；数据同步默认关闭，同步内容端到端加密，只有同步密钥能解开。本页逐项说明每一处联网与本地数据。",
 };
 
 /**
@@ -20,9 +20,11 @@ export const metadata: Metadata = {
  *   输入法核心本身（WindInput 仓）不依赖任何 HTTP 库。
  * - 安卓版：与 App 内「隐私政策」（WindInputAndroid 仓
  *   `app/src/main/java/com/windinput/ime/settings/PrivacySection.kt`）保持一致。
+ * - 鸿蒙版：与 App 内「隐私政策」（WindInputHarmony 仓
+ *   `entry/src/main/ets/settings/PrivacySection.ets`）保持一致。
  * - 下载计数：WindInputSite 仓 `worker/src/download.ts`。
  */
-const effectiveDate = "2026 年 12 月 11 日";
+const effectiveDate = "2026 年 12 月 30 日";
 
 const notCollected = [
   "你输入的文字、候选与按键，不会被上传到任何地方",
@@ -50,6 +52,14 @@ const localData = [
   {
     title: "剪贴板历史（安卓版）",
     body: "复制过的文字，未置顶的最多保留 50 条；系统标记为敏感的内容（如密码管理器复制的密码）不记。",
+  },
+  {
+    title: "剪贴板历史（鸿蒙版）",
+    body: "复制过的文字，未置顶的最多保留 50 条。其他应用里复制的内容，只有你允许了读取剪贴板，或在剪贴板面板点了「粘贴」才会记下。鸿蒙系统不标明哪些内容是密码，读到的密码也会记下。",
+  },
+  {
+    title: "按键习惯（安卓版、鸿蒙版）",
+    body: "每个键平均按偏了多少、按过几次，用来识别偏到邻键的按键。不记文字，也不记按键顺序，可在「纠错与提示」页底部清空。",
   },
 ];
 
@@ -81,6 +91,12 @@ const dataLocations = [
     paths: ["本应用的私有目录，其他应用读不到"],
     remove:
       "剪贴板历史在剪贴板面板里删除或清空，统计、个人词在设置里清空；系统设置 → 应用 → 清风输入法 → 存储 → 清除数据可删除全部，卸载也会删除全部数据。",
+  },
+  {
+    platform: "鸿蒙",
+    paths: ["本应用的私有目录，其他应用读不到"],
+    remove:
+      "剪贴板历史在剪贴板面板里删除或清空，统计、按键习惯、个人词在设置里清空；在系统设置的应用管理里清除清风输入法的数据可删除全部，卸载也会删除全部数据。云端的同步数据不受影响，官方同步的在账号中心删除。",
   },
 ];
 
@@ -199,14 +215,14 @@ const desktopNet: NetFeature[] = [
   },
   {
     title: "设备互联（局域网，启用后）",
-    when: "你在设置的「同步 → 设备互联」（安卓版在「同步与互联」）里打开了「设备互联」，并启用「同步剪贴板」或「文件互传」之后。默认为关闭，不启用就不会发出或接收任何局域网流量。",
+    when: "你在设置的「同步 → 设备互联」（安卓版、鸿蒙版在「同步与互联」）里打开了「设备互联」，并启用「同步剪贴板」或「文件互传」之后。默认为关闭，不启用就不会发出或接收任何局域网流量。",
     sends: (
       <>
         内容只在你自己的局域网设备之间点对点传输，用同步密钥端到端加密，
         <strong className="font-semibold text-fd-foreground">
           不上传到任何服务器
         </strong>
-        。为了发现同圈设备，设备会在局域网内广播，广播里只带由同步密钥派生的标签，不含剪贴板内容与同步密钥。密码管理器等标记为敏感的复制内容不会同步。收到的内容进入本机的剪贴板历史。文件互传（目前仅电脑测试版提供）只发送你选中的文件，收到的文件存到接收目录，不会自动打开；传输记录只保存在本机。
+        。为了发现同圈设备，设备会在局域网内广播，广播里只带由同步密钥派生的标签，不含剪贴板内容与同步密钥。密码管理器等标记为敏感的复制内容不会同步。收到的内容进入本机的剪贴板历史。文件互传（目前仅电脑测试版提供）只发送你选中的文件，收到的文件存到接收目录，不会自动打开；传输记录只保存在本机。鸿蒙版的不同之处见下文「鸿蒙版」。
       </>
     ),
     off: "在设置里关闭「设备互联」，设备随即停止收发；也可以单独关闭「同步剪贴板」或「文件互传」。",
@@ -241,10 +257,33 @@ const androidPermissions = [
   },
 ];
 
+const harmonyPermissions = [
+  {
+    title: "读取剪贴板（可选，你允许后才有）",
+    body: "在其他应用里复制的内容自动进入剪贴板历史、用于粘贴建议；打开「同步剪贴板」时也发给你自己的设备。不允许也能用，只是要在剪贴板面板点「粘贴」读入。可随时在系统设置里收回。",
+  },
+  {
+    title: "网络",
+    body: "只用于你启用的数据同步（官方同步，或你自己配置的存储服务）与局域网设备互联。可在系统设置里收回。",
+  },
+  {
+    title: "网络状态",
+    body: "仅用于判断是否连着 Wi-Fi 或以太网，只有移动数据时不做局域网发现。",
+  },
+  {
+    title: "振动",
+    body: "按键振动反馈，强度可在设置里调，也可以关闭。",
+  },
+  {
+    title: "通知（可选，你允许后才有）",
+    body: "收到互传文件时提醒。",
+  },
+];
+
 const thirdParties = [
   {
     title: "语音输入",
-    body: "安卓版的语音键是把你转到系统里另装的语音输入法（如 Google 语音输入），清风输入法本身不录音。语音内容由那个输入法按它自己的隐私政策处理。",
+    body: "安卓版与鸿蒙版的语音键是把你转到系统里另装的语音输入法，清风输入法本身不录音。语音内容由那个输入法按它自己的隐私政策处理。",
   },
   {
     title: "浏览器打开的网页",
@@ -260,11 +299,11 @@ const thirdParties = [
   },
   {
     title: "系统备份服务",
-    body: "安卓版的设置与个人词库会随你开启的系统备份（Google 备份或手机厂商的换机 / 云备份）一起备份，由对应服务保管。",
+    body: "安卓版的设置与个人词库会随你开启的系统备份（Google 备份或手机厂商的换机 / 云备份）一起备份，由对应服务保管。鸿蒙版没有接入系统的备份与换机克隆。",
   },
   {
     title: "分享目标",
-    body: "安卓版「分享诊断信息」发给谁，由你在系统分享面板里选择，之后由那个应用处理。",
+    body: "安卓版「分享诊断信息」发给谁，由你在系统分享面板里选择，之后由那个应用处理。鸿蒙版的「诊断信息」导出成文件，由你自己决定发给谁。",
   },
 ];
 
@@ -298,11 +337,11 @@ export default function PrivacyPage() {
         清风输入法
         <strong className="font-semibold">不收集、不上传你输入的内容</strong>
         。输入法本身不联网；电脑版只有设置程序在你同意或主动操作后才联网（检查更新、下载主题与方案），
-        你启用数据同步后同步组件才会连接你选的同步存储（清风官方同步，或你自己配置的存储）；安卓版只在你点「检查更新」或启用数据同步后才联网。你的设置、词库与统计都只存在你自己的设备上；启用数据同步后，同步范围内的内容会在本机加密后才存到你选的存储里，只有你的同步密钥能解开。数据同步默认关闭，不启用就不会联网。
+        你启用数据同步后同步组件才会连接你选的同步存储（清风官方同步，或你自己配置的存储）；安卓版只在你点「检查更新」或启用同步后才联网；鸿蒙版只在你启用数据同步或设备互联后才联网。你的设置、词库与统计都只存在你自己的设备上；启用数据同步后，同步范围内的内容会在本机加密后才存到你选的存储里，只有你的同步密钥能解开。数据同步默认关闭，不启用就不会联网。
       </p>
       <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
-        本页覆盖电脑版（Windows、macOS、Linux）与安卓版，以及本网站。清风输入法开源，
-        下面每一条都可以在源代码里核对。
+        本页覆盖电脑版（Windows、macOS、Linux）、安卓版与鸿蒙版，以及本网站。电脑版与安卓版开源，
+        相关的每一条都可以在源代码里核对。
       </p>
 
       <section className="mt-14">
@@ -326,7 +365,7 @@ export default function PrivacyPage() {
           ))}
         </dl>
         <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
-          在密码输入框里：电脑版默认在识别到密码框时强制英文输入（「密码框强制英文」），安卓版在密码框与应用要求不学习的输入框里不记词频、不造词、不计统计。
+          在密码输入框里：电脑版默认在识别到密码框时强制英文输入（「密码框强制英文」），安卓版与鸿蒙版在密码框与应用要求不学习的输入框里不记词频、不造词、不计统计。
         </p>
       </section>
 
@@ -454,6 +493,64 @@ export default function PrivacyPage() {
         </p>
         <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
           程序日志写进系统日志（logcat），默认只记警告与错误。例外：设置首页「试一试」的测试输入框会把框里的文字记进系统日志（供自动化测试读取），请不要在那里输入隐私内容；分享诊断信息不包含这部分。
+        </p>
+      </section>
+
+      <section className="mt-14">
+        <SectionTitle id="harmony">鸿蒙版</SectionTitle>
+        <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
+          鸿蒙版只在下面两种情况下联网，两项都默认关闭；都没开时，启动、打字、打开设置页都不联网。应用更新经华为应用市场，本应用不自己检查或下载更新。
+        </p>
+        <dl className="mt-4 flex flex-col gap-4 rounded-lg border bg-fd-card/50 p-5">
+          <div>
+            <dt className="font-semibold">数据同步</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">
+              在「同步与互联」里启用并配置后，连接你选的同步存储：清风官方同步，或你自己填写的
+              WebDAV / S3
+              存储。内容在本机用同步密钥加密后才上传，只有同步密钥能解开；服务端能看到什么，见上文「官方同步」与「数据同步到你自己的存储」。键盘弹出且距上次同步满同步间隔（默认
+              15
+              分钟）时同步一次。同步密钥、存储密码与登录令牌只保存在本应用的私有目录。
+            </dd>
+          </div>
+          <div>
+            <dt className="font-semibold">设备互联（局域网）</dt>
+            <dd className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">
+              打开后，只在键盘弹出期间（收起后至多再留 15
+              秒）、「互传记录」「发送到」页或配对窗口开着时，以及已开始的文件互传结束之前，在当前局域网里发现并直连持有同一把同步密钥的你自己的设备，互发复制的文字、图片与你选择发送的文件，端到端加密，不经过任何服务器。收到的文字与图片只放在本机内存里，置顶后才写入剪贴板历史；收到的文件先放在本应用的私有目录，你点「保存」后才存进「下载」。
+            </dd>
+          </div>
+        </dl>
+
+        <h3 className="mt-6 font-semibold">读取剪贴板</h3>
+        <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
+          其他应用里复制的内容，只有你允许了读取剪贴板，或在剪贴板面板点了「粘贴」，才会读取。读到的内容只存在本机；打开「设备互联」与「同步剪贴板」后，才会发给你自己的设备。
+          <strong className="font-semibold text-fd-foreground">
+            鸿蒙系统不标明哪些内容是密码，读到的密码同样会进入剪贴板历史，并发给这些设备
+          </strong>
+          ；介意的话请不要允许，或复制密码后在剪贴板面板里删除。
+        </p>
+
+        <h3 className="mt-6 font-semibold">申请的权限</h3>
+        <dl className="mt-3 flex flex-col gap-3 rounded-lg border bg-fd-card/50 p-5">
+          {harmonyPermissions.map((p) => (
+            <div key={p.title}>
+              <dt className="font-medium">{p.title}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">
+                {p.body}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <p className="mt-3 text-sm leading-relaxed text-fd-muted-foreground">
+          不申请麦克风、通讯录、位置、存储等权限。导入方案、导入导出词库时读写的文件，都由你在系统文件选择器里逐次选定，或由你从别的应用打开、分享过来。
+        </p>
+
+        <h3 className="mt-6 font-semibold">系统备份与日志</h3>
+        <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
+          鸿蒙版没有接入系统的备份与换机克隆，设置、词库与剪贴板历史都不会随之带走；换机请用数据同步，或在词库页导出后再导入。
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
+          程序日志写进系统日志（HiLog），默认只记警告与错误，不含输入的文字；把日志级别调到「调试」「跟踪」时会记下输入内容，用完请改回。例外：设置首页「试一试」的测试输入框会把框里的文字记进系统日志，请不要在那里输入隐私内容。
         </p>
       </section>
 
