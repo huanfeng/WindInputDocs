@@ -13,6 +13,7 @@ import Link from "next/link";
 import screenshotCandidates from "@/assets/screenshot-candidates.png";
 import { SiteFooter } from "@/components/site-footer";
 import { TipTicker } from "@/components/tip-ticker";
+import { afdianUrl } from "@/lib/sponsor";
 
 const features = [
   {
@@ -158,12 +159,22 @@ export default function HomePage() {
             没有广告、没有内购。一个 Star、一份问题反馈，或是一次小额赞助，
             都会让它走得更远。
           </p>
-          <Link
-            href="/sponsor"
-            className="mt-5 inline-block rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
-          >
-            支持项目
-          </Link>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/sponsor"
+              className="inline-block rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+            >
+              支持项目
+            </Link>
+            <a
+              href={afdianUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-block rounded-full border px-5 py-2 text-sm font-medium transition-colors hover:bg-fd-accent"
+            >
+              爱发电主页
+            </a>
+          </div>
         </div>
       </section>
 

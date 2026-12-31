@@ -13,6 +13,9 @@ export const qqGroup = {
   url: "https://qm.qq.com/q/u2A8FfafIs",
 };
 
+/** 爱发电主页 */
+export const afdianUrl = "https://afdian.com/a/windinput";
+
 export interface PaymentMethod {
   id: string;
   /** 仅用于图片 alt——图上本就印着渠道名，页面不再另加图注 */
