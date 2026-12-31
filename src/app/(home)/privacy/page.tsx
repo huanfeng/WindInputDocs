@@ -24,7 +24,7 @@ export const metadata: Metadata = {
  *   `entry/src/main/ets/settings/PrivacySection.ets`）保持一致。
  * - 下载计数：WindInputSite 仓 `worker/src/download.ts`。
  */
-const effectiveDate = "2026 年 12 月 30 日";
+const effectiveDate = "2026 年 12 月 31 日";
 
 const notCollected = [
   "你输入的文字、候选与按键，不会被上传到任何地方",
@@ -192,7 +192,7 @@ const desktopNet: NetFeature[] = [
         </strong>
         ；同步密钥不会上传，我们也无法找回。服务端能看到的有：账号信息（登录邮箱或
         GitHub
-        账号标识、密码的哈希）、已授权设备（设备名、平台、最后在线时间）、套餐与兑换记录、云端用量，以及不可读的对象名、大小与时间。服务器有常规的访问日志（含
+        账号标识、密码的哈希）、已授权设备（设备名、设备标识、平台、客户端版本、最后在线与同步时间）、套餐与兑换记录、云端用量，以及不可读的对象名、大小与时间。服务器有常规的访问日志（含
         IP
         地址、时间与请求路径），用于排错与防滥用。账号相关的邮件（验证、通知）通过第三方邮件服务发送。登录令牌只保存在本机，可在账号中心吊销。
       </>
@@ -556,6 +556,13 @@ export default function PrivacyPage() {
             </dd>
           </div>
         </dl>
+
+        <h3 className="mt-6 font-semibold">同意与撤回</h3>
+        <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
+          首次打开应用时会请你阅读并同意隐私政策，不同意则退出应用。同意后可随时在「关于
+          →
+          隐私政策」底部撤回：数据同步与设备互联随即关闭，再次使用设置需要重新同意。剪贴板、通知等权限在系统设置里单独收回。
+        </p>
 
         <h3 className="mt-6 font-semibold">读取剪贴板</h3>
         <p className="mt-2 text-sm leading-relaxed text-fd-muted-foreground">
