@@ -1,61 +1,43 @@
 {
-  "version": "0.136.0",
-  "tag": "v0.136.0",
+  "version": "0.137.0",
+  "tag": "v0.137.0",
   "channel": "stable",
   "debs": {
     "amd64": {
-      "url": "https://dl.windinput.com/WindInput-0.136.0-linux-amd64.deb",
-      "sha256": "2315d7cdba707f48e168b194367c42035f3a84025dcd69c82eea73b641cfc6c4",
-      "size": 33769700
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-amd64.deb",
+      "sha256": "8d5d17631e7526555f32b6d2f23ff3062bc655285edd6b7346a75c2e90f3dd59",
+      "size": 35571078
     },
     "arm64": {
-      "url": "https://dl.windinput.com/WindInput-0.136.0-linux-arm64.deb",
-      "sha256": "70a477d1058569308e96d1c1e5034684abc62b567fb326f5894c2864319c6f03",
-      "size": 33044858
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-arm64.deb",
+      "sha256": "4bb36404dc85554a99c2212f7c29c23dffa92f4a88f7cb82e44b247cc056758d",
+      "size": 34549874
     }
   },
   "rpms": {
     "x86_64": {
-      "url": "https://dl.windinput.com/WindInput-0.136.0-linux-x86_64.rpm",
-      "sha256": "cf5a3364be2f56458e1cdc02475852cdc720ce144a70e99e239a1a7012a69cb3",
-      "size": 31153945
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-x86_64.rpm",
+      "sha256": "572b1f1d630a292a51c8aaaeb9eb82e28962d94472f05f2381cbe31914c34975",
+      "size": 32853369
     },
     "aarch64": {
-      "url": "https://dl.windinput.com/WindInput-0.136.0-linux-aarch64.rpm",
-      "sha256": "7b0f72e2493b5a79623102b37ad978c1edc391438d3e9214e49abfec69ff980a",
-      "size": 29470217
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-aarch64.rpm",
+      "sha256": "dfd6cc916fcf7d53e7de7cbcea2cada28444879f0eae632fd2b96d73a1b81400",
+      "size": 30767317
     }
   },
-  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
-  "publishedAt": "2026-12-04T06:03:35Z",
-  "beta": {
-    "version": "0.137.0-beta.3",
-    "tag": "v0.137.0-beta.3",
-    "debs": {
-      "amd64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.3-linux-amd64.deb",
-        "sha256": "66539a7f8887fe19dd1dce96e28ea38db58cf6ae33b4b43b80ed56f9f15b6c0e",
-        "size": 35569366
-      },
-      "arm64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.3-linux-arm64.deb",
-        "sha256": "0e51ce75860493afc3badf4368c7570503ea5386f8241664c96de0c5a82c114b",
-        "size": 34544180
-      }
+  "storeDebs": {
+    "amd64": {
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-store-amd64.deb",
+      "sha256": "575b15ac876eb0ae9c160554127dd4361128e6e70fc3f6fd41963b74591aab03",
+      "size": 44591154
     },
-    "rpms": {
-      "x86_64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.3-linux-x86_64.rpm",
-        "sha256": "d2094df9c0b65e9b510aef44699ad405b18f830014b11eaa54ff0329446ba9c6",
-        "size": 32848757
-      },
-      "aarch64": {
-        "url": "https://dl.windinput.com/WindInput-0.137.0-beta.3-linux-aarch64.rpm",
-        "sha256": "77815e18c979081ce019f54414c33a5f7e823d836f892afbd1d99b7244f4060b",
-        "size": 30761849
-      }
-    },
-    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.3-Release.md",
-    "publishedAt": "2026-12-28T16:46:07Z"
-  }
+    "arm64": {
+      "url": "https://dl.windinput.com/WindInput-0.137.0-linux-store-arm64.deb",
+      "sha256": "68faa94eeed2766250fe8b0efb3aecd896faa94c6706724723a9609f6be08c0c",
+      "size": 43595078
+    }
+  },
+  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-Release.md",
+  "publishedAt": "2027-01-01T09:50:51Z"
 }
