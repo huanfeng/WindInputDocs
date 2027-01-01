@@ -1,33 +1,17 @@
 {
-  "version": "0.136.0",
-  "tag": "v0.136.0",
+  "version": "0.137.0",
+  "tag": "v0.137.0",
   "channel": "stable",
-  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.136.0.exe",
-  "sha256": "186b6021ecf400267209dce90901ae38ea131a2d394afe29bd3f72e899b0645d",
-  "size": 36120832,
+  "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.137.0.exe",
+  "sha256": "b036163d67fc408eb0771a324f8150b4de538ce5c3e26b34b4f9268254d27508",
+  "size": 37601624,
   "exes": {
     "arm64": {
-      "url": "https://dl.windinput.com/WindInput-Setup-0.136.0-arm64.exe",
-      "sha256": "4a5f381ce42ae4ffff1860d6cea664feb75d83515cdf07d45f73f4b5e5373eab",
-      "size": 35270376
+      "url": "https://dl.windinput.com/WindInput-Setup-0.137.0-arm64.exe",
+      "sha256": "071610e37555370773e38c6cba607249885f1a4f6c21f54df7d4028b35c99da8",
+      "size": 36705224
     }
   },
-  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.136.0-Release.md",
-  "publishedAt": "2026-12-04T06:03:35Z",
-  "beta": {
-    "version": "0.137.0-beta.3",
-    "tag": "v0.137.0-beta.3",
-    "exeUrl": "https://dl.windinput.com/WindInput-Setup-0.137.0-beta.3.exe",
-    "sha256": "a95c3c60bb522ba0945121c068dcd21d217989d134ac277739ca1f6ed7562fb3",
-    "size": 37581656,
-    "exes": {
-      "arm64": {
-        "url": "https://dl.windinput.com/WindInput-Setup-0.137.0-beta.3-arm64.exe",
-        "sha256": "cf1113727f8708358545f982865f13e8325e270327b566a341a4b7929d84fcb3",
-        "size": 36687144
-      }
-    },
-    "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-beta.3-Release.md",
-    "publishedAt": "2026-12-28T16:46:07Z"
-  }
+  "releaseNotesUrl": "https://dl.windinput.com/WindInput-0.137.0-Release.md",
+  "publishedAt": "2027-01-01T09:50:51Z"
 }
